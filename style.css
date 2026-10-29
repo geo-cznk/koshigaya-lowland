@@ -47,6 +47,26 @@ main {
   font-size: 1rem;
 }
 
+/* 回転ボタンとスライダーを横一列に並べる */
+.rotate-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.rotate-controls input[type="range"] {
+  flex: 1;        /* 余った幅をスライダーが使う */
+  min-width: 80px;
+}
+
+/* 角度の数字が変わっても、ボタンの位置がずれないように幅を決める */
+#rotate-label {
+  width: 3.2em;
+  text-align: right;
+}
+
 /* 絵図の下に出すメッセージ（タイトル・権利表記・エラー） */
 .info {
   margin: 4px 0 0;

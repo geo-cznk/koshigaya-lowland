@@ -21,6 +21,15 @@
     <!-- 左：絵図を表示する枠（あとでここに絵図ビューアを入れる） -->
     <section id="picture-pane" class="pane">
       <h2>絵図</h2>
+      <!-- 絵図を回転させる操作部分 -->
+      <div class="rotate-controls">
+        <button id="rotate-left" type="button">⟲ 左へ15°</button>
+        <button id="rotate-right" type="button">右へ15° ⟳</button>
+        <!-- スライダー：0〜360度を1度きざみで動かせる -->
+        <input id="rotate-slider" type="range" min="0" max="360" step="1" value="0" aria-label="回転角度">
+        <span id="rotate-label">0°</span>
+        <button id="rotate-reset" type="button">回転をリセット</button>
+      </div>
       <div id="picture-viewer" class="viewer"></div>
       <!-- 読み込み中の表示、タイトル、エラーなどのメッセージを出す場所 -->
       <p id="picture-info" class="info">絵図を読み込み中…</p>

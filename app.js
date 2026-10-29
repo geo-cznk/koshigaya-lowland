@@ -28,6 +28,34 @@ function labelToText(label) {
   return labelToText(first);
 }
 
+// 回転ボタン・スライダーと、絵図ビューアをつなぐ
+function setupRotation(viewer) {
+  const slider = document.getElementById('rotate-slider');
+  const label = document.getElementById('rotate-label');
+
+  // 角度を 0〜359 にそろえる（-15 → 345、375 → 15）
+  const normalize = (deg) => ((deg % 360) + 360) % 360;
+
+  // 絵図を指定の角度にする
+  const rotateTo = (deg) => viewer.viewport.setRotation(normalize(deg));
+
+  // 絵図が回ったら（ボタン、スライダー、キーボードのどれでも）、表示を合わせる
+  viewer.addHandler('rotate', () => {
+    const deg = Math.round(normalize(viewer.viewport.getRotation()));
+    slider.value = deg;
+    label.textContent = deg + '°';
+  });
+
+  document.getElementById('rotate-left').addEventListener('click', () => {
+    rotateTo(viewer.viewport.getRotation() - 15);
+  });
+  document.getElementById('rotate-right').addEventListener('click', () => {
+    rotateTo(viewer.viewport.getRotation() + 15);
+  });
+  slider.addEventListener('input', () => rotateTo(Number(slider.value)));
+  document.getElementById('rotate-reset').addEventListener('click', () => rotateTo(0));
+}
+
 async function showPicture() {
   const info = document.getElementById('picture-info');
   try {
@@ -40,11 +68,12 @@ async function showPicture() {
     const manifest = await res.json();
 
     // 3. OpenSeadragon で表示する
-    OpenSeadragon({
+    const viewer = OpenSeadragon({
       id: 'picture-viewer',
       prefixUrl: 'https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/images/',
       tileSources: getFirstImageInfoUrl(manifest),
     });
+    setupRotation(viewer);
 
     // 4. 確認用に、タイトルと権利表記を絵図の下に出す（結果はコンソールにも出す）
     console.log('manifest:', manifest);
