@@ -1,0 +1,66 @@
+/* ページ全体の基本設定 */
+* {
+  box-sizing: border-box; /* 枠線や余白を含めて大きさを決める */
+}
+
+html, body {
+  margin: 0;
+  height: 100%; /* 画面の高さいっぱいに使う */
+  font-family: sans-serif;
+}
+
+body {
+  display: flex;          /* 上から順に並べる */
+  flex-direction: column; /* タイトル → 本体 の縦並び */
+}
+
+header {
+  padding: 8px 16px;
+  background: #2c3e50;
+  color: white;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* 左右2つの枠を横に並べる */
+main {
+  display: flex;  /* 横並びにする */
+  flex: 1;        /* タイトルの残りの高さをすべて使う */
+  gap: 8px;       /* 左右の間のすき間 */
+  padding: 8px;
+  min-height: 0;
+}
+
+/* 左右それぞれの枠 */
+.pane {
+  flex: 1;        /* 左右を同じ幅にする */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pane h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+/* 絵図の下に出すメッセージ（タイトル・権利表記・エラー） */
+.info {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #444;
+}
+
+/* 絵図・地図が入る箱（高さがないと地図が表示されない） */
+.viewer {
+  flex: 1;
+  border: 1px solid #999;
+  background: #eee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+}
