@@ -2,51 +2,19 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <!-- スマホなどでも画面幅に合わせて表示するための設定 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>忍城の絵図と地図を見比べる</title>
-  <!-- 見た目は style.css に書く -->
-  <link rel="stylesheet" href="style.css">
-  <!-- Leaflet（地図表示ライブラリ、BSD 2-Clause）の見た目の設定。CDN から読み込む -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <title>沖積低地の集落と村境を読む（越谷）</title>
+  <!-- サイトのトップ（/）を開いたときに、越谷の WebGIS（lowland.html）へ移動する。
+       相対パスなので、授業用サーバー（server.py）でも GitHub Pages でも同じように動く。
+       lowland.html の URL も、そのまま使える。 -->
+  <meta http-equiv="refresh" content="0; url=./lowland.html">
+  <link rel="canonical" href="./lowland.html">
 </head>
 <body>
-  <!-- ページ上部のタイトル -->
-  <header>
-    <h1>忍城の絵図と地図を見比べる</h1>
-  </header>
-
-  <!-- 左右に2つの枠を並べる部分 -->
-  <main>
-    <!-- 左：絵図を表示する枠（あとでここに絵図ビューアを入れる） -->
-    <section id="picture-pane" class="pane">
-      <h2>絵図</h2>
-      <!-- 絵図を回転させる操作部分 -->
-      <div class="rotate-controls">
-        <button id="rotate-left" type="button">⟲ 左へ15°</button>
-        <button id="rotate-right" type="button">右へ15° ⟳</button>
-        <!-- スライダー：0〜360度を1度きざみで動かせる -->
-        <input id="rotate-slider" type="range" min="0" max="360" step="1" value="0" aria-label="回転角度">
-        <span id="rotate-label">0°</span>
-        <button id="rotate-reset" type="button">回転をリセット</button>
-      </div>
-      <div id="picture-viewer" class="viewer"></div>
-      <!-- 読み込み中の表示、タイトル、エラーなどのメッセージを出す場所 -->
-      <p id="picture-info" class="info">絵図を読み込み中…</p>
-    </section>
-
-    <!-- 右：地図を表示する枠（あとでここに地理院地図を入れる） -->
-    <section id="map-pane" class="pane">
-      <h2>地図（地理院地図）</h2>
-      <div id="map-viewer" class="viewer"></div>
-    </section>
-  </main>
-
-  <!-- Leaflet 本体（app.js より先に読み込む） -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- OpenSeadragon（拡大・縮小できる画像ビューア、BSD 3-Clause）を CDN から読み込む -->
-  <script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js"></script>
-  <!-- このページ自作の処理 -->
-  <script src="app.js"></script>
+  <p><a href="./lowland.html">沖積低地の集落と村境を読む（越谷）</a>へ移動します。自動で移動しないときは、このリンクを押してください。</p>
+  <script>
+    // 移動先に、アドレスの「?」以降や「#」以降も引き継ぐ（refresh だけでは引き継がれないため）
+    location.replace('./lowland.html' + location.search + location.hash);
+  </script>
 </body>
 </html>

@@ -18,7 +18,10 @@ const state = {
   interp: {},          // 利用者の解釈：interp[区間id] = 文章
   picks: [],           // 見比べやすい区間の候補（data/segments.json）
   hold: false,         // 「押している間だけ線を隠す」ボタンを押している間は true
+  pointNotes: [],      // 選択地点のメモ：{ lat, lng, left, right, position, text }（地点と資料の組み合わせごと）
+  legacy: null,        // 以前の形式で保存されたメモ { position, text }（地点・資料の記録なし）
 };
+let notesLoaded = false; // 保存内容を読み込む前に、空の内容で上書きしないための印
 const villageLayers = {};   // 左右の村境の線（クリックできる）
 const highlightLayers = {}; // 左右の、選んだ区間の強調表示
 
@@ -56,7 +59,7 @@ function setLayer(side, id) {
   tileLayers[side].forEach((t) => maps[side].removeLayer(t));
   tileLayers[side] = [];
 
-  const make = (d, opacity) => L.tileLayer(d.url, {
+  const make = (d, opacity) => d.renderer === 'cyclic' ? createCyclicDemLayer(d) : L.tileLayer(d.url, {
     tms: !!d.tms,                 // 今昔マップは y が南から数える方式（TMS）
     minZoom: d.minZoom,           // これより遠い拡大率では表示しない
     maxZoom: 18,
@@ -75,11 +78,34 @@ function setLayer(side, id) {
   tileLayers[side].push(main);
 
   state.current[side] = id;
+  updateLegend(side, def);
   updateZoomStatus(side);
   renderInfo(side);
   renderVector(); // 背景ラスタとの関係の表示が変わる
   if (state.villages) renderSegment(); // 読み取り欄は、いま表示中の資料ごとに出す
+  renderPointMemo();                   // 地点メモは、いま比較している資料の組み合わせの記録に切り替える
   updatePreview();
+}
+
+// 循環段彩図を選んだ側の地図に、1周期分の色の並びの凡例を出す（それ以外の資料では外す）
+const legendControls = {};
+function updateLegend(side, def) {
+  if (legendControls[side]) { legendControls[side].remove(); legendControls[side] = null; }
+  if (def.renderer !== 'cyclic') return;
+  const control = L.control({ position: 'bottomleft' });
+  control.onAdd = () => {
+    const div = document.createElement('div');
+    div.className = 'cyclic-legend';
+    // 「約3.33 m」「約6.67 m」は、凡例の目盛りにだけ使う丸め。色の計算は小数のまま
+    div.innerHTML = `<b>循環段彩（10 m周期）</b>
+      <div class="bar"></div>
+      <div class="ticks"><span class="t0">0 m</span><span class="t1">約3.33 m</span><span class="t2">約6.67 m</span><span class="t3">10 m</span></div>
+      標高差10 mで同じ色に戻ります（標高0 mが基準）`;
+    L.DomEvent.disableClickPropagation(div); // 凡例を押しても、地点を選ばない
+    return div;
+  };
+  control.addTo(maps[side]);
+  legendControls[side] = control;
 }
 
 // 拡大率が、その資料のタイルの範囲に入っているかを知らせる
@@ -118,6 +144,7 @@ function selectPoint(lat, lng) {
   document.getElementById('point-line').textContent =
     `地点：北緯 ${lat.toFixed(5)}、東経 ${lng.toFixed(5)}`;
   sides.forEach(renderInfo);
+  renderPointMemo();
   fetchLandform(lat, lng);
 }
 
@@ -131,10 +158,10 @@ function sheetHtml(def) {
   const sheet = state.config.sheets[def.sheetInfo];
   let body;
   if (!state.point) {
-    body = '<p class="small">地点を選ぶと、この地点の図名などを表示します。</p>';
+    body = '<p class="small">地点を選ぶと、該当する図幅の参考書誌を表示します。</p>';
   } else if (distanceFromPoint(state.point.lat, state.point.lng, sheet.confirmedArea) > sheet.confirmedArea.radiusM) {
-    body = `<p class="unchecked">この地点の図名・縮尺・測図年・発行年：<b>未確認</b></p>
-      <p class="small">書誌を確認した範囲（${esc(sheet.confirmedArea.label)}）の外です。図歴は地理院の閲覧サービスや今昔マップの図幅表で確認してください。</p>`;
+    body = `<p class="unchecked">この地点の参考書誌：<b>未確認</b>（対応範囲外）</p>
+      <p class="small">参考書誌を確認した範囲は、${esc(sheet.confirmedArea.label)}です。図歴は地理院の閲覧サービスや今昔マップの図幅表で確認してください。</p>`;
   } else {
     body = `<dl>
       <dt>図名</dt><dd>${esc(sheet.title)}</dd>
@@ -144,9 +171,9 @@ function sheetHtml(def) {
       <dt>修正</dt><dd>${esc(sheet.revision)}</dd>
       <dt>書誌の出所</dt><dd>${esc(sheet.bibliography)}　<a href="${esc(sheet.bibliographyUrl)}" target="_blank" rel="noopener">PDF</a></dd>
     </dl>
-    <p class="small warn">${esc(sheet.caveat)}</p>`;
+    <p class="small warn">${esc(sheet.note)}</p>`;
   }
-  return `<h4><span class="tag doc">資料の記載</span>この地点の図（タイルセット全体とは別）</h4>${body}`;
+  return `<h4><span class="tag doc">参考書誌</span>この地点の図幅（タイルセット全体の年代幅とは別）</h4>${body}`;
 }
 
 // 空中写真：個別写真を特定できたときに、利用者が記録する欄
@@ -164,10 +191,11 @@ function recordHtml(def) {
 
 function demHtml(def) {
   if (!def.demInfo) return '';
+  const d = def.demInfo;
+  const row = (label, value) => (value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '');
   return `<h4>標高データの情報</h4><dl>
-    <dt>元のDEM</dt><dd>${esc(def.demInfo.source)}</dd>
-    <dt>解像度</dt><dd>${esc(def.demInfo.resolution)}</dd>
-    <dt>色が一周する標高差</dt><dd>${esc(def.demInfo.cycleInterval)}</dd></dl>`;
+    ${row('元のDEM', d.source)}${row('メッシュ間隔・解像度', d.resolution)}${row('色が一周する標高差', d.cycleInterval)}
+    ${row('合成方法', d.method)}${row('出典URL', d.sourceUrl)}</dl>`;
 }
 
 function renderInfo(side) {
@@ -305,6 +333,107 @@ function renderVector() {
     <p class="small">例：統合凡例が「旧河道」でも、原典の分類名が「旧河道（明瞭）」か「（不明瞭）」かで意味が違います。<a href="https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html" target="_blank" rel="noopener">凡例対応表</a>で確認してください。</p>`;
 }
 
+// ===== 5.5 選択地点のメモ（家並みと微地形） =====
+const POINT_TOL_M = 20; // 同じ地点とみなす距離（m）
+
+function meters(a, b) {
+  const dy = (a.lat - b.lat) * 110540;
+  const dx = (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dx, dy);
+}
+const pairKey = (l, r) => [l, r].sort().join('|'); // 左右を入れ替えても、同じ組み合わせとして扱う
+const currentPair = () => ({ left: state.current.left, right: state.current.right });
+const nameOf = (id) => (state.layerById[id] ? layerLabel(state.layerById[id]) : id);
+const pairLabel = (n) => `左＝${nameOf(n.left)}／右＝${nameOf(n.right)}`;
+const coordLabel = (p) => `北緯 ${p.lat.toFixed(5)}、東経 ${p.lng.toFixed(5)}`;
+
+// 選択地点の近くにある、記入済みの観察（資料の組み合わせは問わない）
+const notesNear = (p) => (p ? state.pointNotes.filter((n) => meters(n, p) <= POINT_TOL_M) : []);
+
+// 選択地点と、いま比較している資料の組み合わせに当たる記録
+function activeNote() {
+  const pair = currentPair();
+  const key = pairKey(pair.left, pair.right);
+  return notesNear(state.point)
+    .filter((n) => pairKey(n.left, n.right) === key)
+    .sort((a, b) => meters(a, state.point) - meters(b, state.point))[0] || null;
+}
+
+function renderPointMemo() {
+  if (!state.config || !state.current.left || !state.current.right) return;
+  const p = state.point;
+  const note = p ? activeNote() : null;
+  const pos = document.getElementById('note-position');
+  const txt = document.getElementById('note-text');
+  pos.disabled = !p;
+  txt.disabled = !p;
+  pos.value = note ? note.position : '';
+  txt.value = note ? note.text : '';
+  document.getElementById('point-memo-target').textContent = p
+    ? `対象地点：${coordLabel(p)}／いま比較している資料：${pairLabel(currentPair())}`
+    : '地図をクリックして地点を選ぶと、記入できます。';
+  document.getElementById('point-memo-status').textContent = !p ? ''
+    : note ? 'この地点・この資料の組み合わせの記録を表示しています。'
+      : 'この地点・この資料の組み合わせの記録は、まだありません。記入すると保存されます。';
+  renderPointList();
+}
+
+// 記入済みの地点メモの一覧と、以前の形式のメモ
+function renderPointList() {
+  const list = document.getElementById('point-memo-list');
+  list.innerHTML = state.pointNotes.length
+    ? '<h4>記入済みの地点メモ（押すと、その地点と資料の組み合わせに戻ります）</h4><ul>'
+      + state.pointNotes.map((n, i) => `<li>${esc(coordLabel(n))}｜${esc(pairLabel(n))}｜家並みの位置：${esc(n.position || '未記入')}
+        <button type="button" data-note="${i}">戻る</button></li>`).join('') + '</ul>'
+    : '';
+  list.querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', () => jumpToNote(state.pointNotes[Number(b.dataset.note)])));
+
+  const box = document.getElementById('point-legacy');
+  box.innerHTML = state.legacy
+    ? `<div class="legacy-box"><b>以前のメモ（地点・資料の記録なし）</b>
+        <pre>家並みの位置：${esc(state.legacy.position || '未記入')}\n${esc(state.legacy.text)}</pre>
+        <span class="small">地点や資料が記録されていない、以前の形式のメモです。どの地点にも割り当てていません。</span>
+        <button type="button" data-legacy-delete="1">このメモを削除</button></div>`
+    : '';
+  box.querySelectorAll('[data-legacy-delete]').forEach((b) => b.addEventListener('click', () => {
+    if (!window.confirm('以前のメモを削除します。よろしいですか。')) return;
+    state.legacy = null;
+    renderPointList();
+    updatePreview();
+  }));
+}
+
+// 記入欄の内容を、いまの地点・資料の組み合わせの記録として保存する
+function savePointFields() {
+  const p = state.point;
+  if (!p) return;
+  const position = document.getElementById('note-position').value;
+  const text = document.getElementById('note-text').value;
+  let note = activeNote();
+  if (!note) {
+    if (!position && !text.trim()) return;
+    note = { lat: p.lat, lng: p.lng, ...currentPair(), position: '', text: '' };
+    state.pointNotes.push(note);
+  }
+  note.position = position;
+  note.text = text;
+  if (!note.position && !note.text.trim()) state.pointNotes.splice(state.pointNotes.indexOf(note), 1);
+  document.getElementById('point-memo-status').textContent = 'この地点・この資料の組み合わせの記録を保存しました。';
+  renderPointList();
+  updatePreview();
+}
+
+// 記入済みの記録の地点と、左右の資料に戻る
+function jumpToNote(n) {
+  if (!n) return;
+  sides.forEach((side) => {
+    document.getElementById('select-' + side).value = n[side];
+    setLayer(side, n[side]);
+  });
+  maps.left.setView([n.lat, n.lng], maps.left.getZoom(), { animate: false });
+  selectPoint(n.lat, n.lng);
+}
+
 // ===== 6. 出典のコピー =====
 function recordText(def) {
   if (def.type !== 'photo') return '';
@@ -317,12 +446,20 @@ function recordText(def) {
 function sheetText(def) {
   if (!def.sheetInfo) return '';
   const sheet = state.config.sheets[def.sheetInfo];
-  if (!state.point) return '';
+  if (!state.point) return '参考書誌：地点未選択（地点を選ぶと、該当する図幅の参考書誌を表示）\n';
   if (distanceFromPoint(state.point.lat, state.point.lng, sheet.confirmedArea) > sheet.confirmedArea.radiusM) {
-    return 'この地点の図名・縮尺・測図年・発行年：未確認（書誌を確認した範囲の外）\n';
+    return `この地点の参考書誌：未確認（対応範囲外。確認した範囲：${sheet.confirmedArea.label}）\n`;
   }
-  return `この地点の図（レイヤー全体の年代幅とは別）：${sheet.title}／縮尺 ${sheet.scale}／${sheet.survey}／${sheet.publish}／修正：${sheet.revision}\n`
-    + `  書誌の出所：${sheet.bibliographyUrl}\n  注意：${sheet.caveat}\n`;
+  return `この地点の参考書誌（レイヤー全体の年代幅とは別）：${sheet.title}／縮尺 ${sheet.scale}／${sheet.survey}／${sheet.publish}／修正：${sheet.revision}\n`
+    + `  書誌の出所：${sheet.bibliography}（${sheet.bibliographyUrl}）\n  注記：${sheet.note}\n`;
+}
+
+function demText(def) {
+  const d = def.demInfo;
+  if (!d) return '';
+  const row = (label, value) => (value ? `${label}：${value}\n` : '');
+  return row('元のDEM', d.source) + row('メッシュ間隔・解像度', d.resolution) + row('配色の周期（色が一周する標高差）', d.cycleInterval)
+    + row('傾斜量図との合成方法', d.method) + row('出典URL', d.sourceUrl);
 }
 
 function sideText(side) {
@@ -337,6 +474,7 @@ function sideText(side) {
     + recordText(def)
     + `配信元：${def.provider}\n`
     + `タイルURL：${def.url}\n`
+    + demText(def)
     + `原典・確認先：\n${links}\n`
     + (def.legendLinks ? `地図記号・凡例の確認先：${def.legendNote || ''}\n${def.legendLinks.map((l) => `  - ${l.label}：${l.url}`).join('\n')}\n` : '')
     + (checks ? `この画面では未確認の情報：\n${checks}\n` : '');
@@ -350,17 +488,30 @@ function vectorText() {
   return `■ 地形分類（ベクトルタイルから。背景のラスタとは別の情報源）\n${rows}\n取得元：${v.url}\n凡例対応表：https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html\n${rasterRelation().join('\n')}\n`;
 }
 
-// 選択地点のメモ（家並みと微地形）：どの座標に対する観察かが分かるようにする
+// 選択地点のメモ（家並みと微地形）：観察した座標と、観察に使った資料を、記録ごとに付ける
 function pointMemoText() {
+  const pair = currentPair();
+  const key = pairKey(pair.left, pair.right);
   const p = state.point;
-  const pos = document.getElementById('note-position').value;
-  const note = document.getElementById('note-text').value.trim();
-  const shown = sides.map((side) => `${side === 'left' ? '左' : '右'}＝${layerLabel(state.layerById[state.current[side]])}`).join('／');
-  return '■ 選択地点のメモ｜家並みと微地形\n'
-    + `対象地点：${p ? `北緯 ${p.lat.toFixed(5)}、東経 ${p.lng.toFixed(5)}` : '未選択'}\n`
-    + `コピー時に表示していた資料：${shown}\n`
-    + `家並みの位置（自分の判断）：${pos || '未記入'}\n`
-    + `読み取りと根拠：${note || '未記入'}\n`;
+  let out = '■ 選択地点のメモ｜家並みと微地形\n'
+    + `現在の選択地点：${p ? coordLabel(p) : '未選択'}\n`
+    + `現在画面に表示している資料：${pairLabel(pair)}\n`;
+  const near = notesNear(p).sort((a, b) =>
+    (pairKey(b.left, b.right) === key) - (pairKey(a.left, a.right) === key));
+  out += `この地点で記入済みの観察（現在の選択地点から約${POINT_TOL_M} m以内。観察に使った資料ごと）：\n`;
+  if (!near.length) out += '  なし（この地点では、まだ記入していません）\n';
+  near.forEach((n, i) => {
+    out += `  [${i + 1}] 観察に使った資料：${pairLabel(n)}${pairKey(n.left, n.right) === key ? '（現在の表示と同じ組み合わせ）' : ''}\n`
+      + `      観察した地点：${coordLabel(n)}\n`
+      + `      家並みの位置（自分の判断）：${n.position || '未記入'}\n`
+      + `      読み取りと根拠：${n.text.trim() || '未記入'}\n`;
+  });
+  if (state.legacy) {
+    out += '以前のメモ（地点・資料の記録なし）：\n'
+      + `  家並みの位置（自分の判断）：${state.legacy.position || '未記入'}\n`
+      + `  読み取りと根拠：${state.legacy.text.trim() || '未記入'}\n`;
+  }
+  return out;
 }
 
 // 選択区間のメモ（村境と川・旧河道）：どの区間・どの資料に対する観察かが分かるようにする
@@ -532,7 +683,7 @@ function renderSegment() {
   const box = document.getElementById('segment-result');
   const f = state.segmentId && featureOf(state.segmentId);
   if (!f) {
-    box.textContent = '地図上のピンクの線をクリックするか、上の候補ボタンを押すと、その区間だけが左右で黄色く強調されます。';
+    box.textContent = '地図上のピンクの線をクリックするか、上の候補ボタンを押すと、その区間が左右の地図で黄色く強調されます。';
     return;
   }
   const form = (side) => {
@@ -618,24 +769,31 @@ function segmentReadText() {
 // 記入内容をこのブラウザに保存する（再読み込みしても残る。外部には送らない）
 const NOTES_KEY = 'lowland-notes-v1';
 function saveNotes() {
+  if (!notesLoaded) return; // 読み込む前に、空の内容で上書きしない
   try {
     localStorage.setItem(NOTES_KEY, JSON.stringify({
       reads: state.reads, interp: state.interp, records: state.records,
-      position: document.getElementById('note-position').value,
-      text: document.getElementById('note-text').value,
+      pointNotes: state.pointNotes, legacy: state.legacy,
     }));
   } catch (err) { /* 保存できない環境では、保存せずに続ける */ }
 }
 function loadNotes() {
   try {
     const n = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null');
-    if (!n) return;
-    state.reads = n.reads || {};
-    state.interp = n.interp || {};
-    state.records = n.records || {};
-    document.getElementById('note-position').value = n.position || '';
-    document.getElementById('note-text').value = n.text || '';
+    if (n) {
+      state.reads = n.reads || {};
+      state.interp = n.interp || {};
+      state.records = n.records || {};
+      if (Array.isArray(n.pointNotes)) {
+        state.pointNotes = n.pointNotes.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lng) && x.left && x.right);
+        state.legacy = n.legacy || null;
+      } else if (n.position || n.text) {
+        // 以前の形式：地点も資料も記録されていない。どの地点にも割り当てず、そのまま読めるように残す
+        state.legacy = { position: n.position || '', text: n.text || '' };
+      }
+    }
   } catch (err) { /* 壊れた保存内容は使わない */ }
+  notesLoaded = true;
 }
 
 // ===== 7. 起動 =====
@@ -705,8 +863,9 @@ async function start() {
 
   document.getElementById('external-links').innerHTML = state.config.externalLinks
     .map((l) => `<li>${link(l)}<br><span class="small">${esc(l.note)}</span></li>`).join('');
-  document.getElementById('note-position').addEventListener('change', updatePreview);
-  document.getElementById('note-text').addEventListener('input', updatePreview);
+  document.getElementById('note-position').addEventListener('change', savePointFields);
+  document.getElementById('note-text').addEventListener('input', savePointFields);
+  renderPointMemo();
   document.getElementById('copy-button').addEventListener('click', copySource);
   updatePreview();
 }

@@ -11,7 +11,7 @@
 <body>
   <header>
     <h1>沖積低地の集落と村境を読む</h1>
-    <p class="lead">左右に別々の資料を表示して、同じ地点を見比べます。地図をクリックすると、左右に同じ地点が出て、見ている資料の情報が下に並びます。<a href="index.html">（忍城の絵図ページへ）</a></p>
+    <p class="lead">左右に別々の資料を表示して、同じ地点を見比べます。地図をクリックすると、左右の同じ位置に目印が付き、選んだ地点の資料情報が下に表示されます。</p>
   </header>
 
   <!-- 左右の地図 -->
@@ -37,7 +37,7 @@
     <button id="village-hold" type="button" title="押している間だけ線が消えます（選んだ区間は保たれます）">押している間だけ線を隠す</button>
     <button id="village-clear" type="button">区間の選択を解除</button>
     <p id="village-notice" class="village-notice"></p>
-    <p class="small">見比べる区間を選びます。押すと、その区間を選んで、左右の地図をその場所へ移動します。</p>
+    <p class="small">下の候補ボタンを押すと、左右の地図がその区間に移動します。</p>
     <div id="village-picks" class="picks"></div>
   </section>
 
@@ -46,8 +46,8 @@
   <!-- 選んだ村境の区間（左右の画面で同じ区間が強調される） -->
   <section class="wide-box" id="segment-box">
     <h2>選択区間のメモ｜村境と川・旧河道</h2>
-    <p class="small">選んだ村境の一区間について、川・水路に沿う部分や、途中で離れる部分を、資料ごとに記録します。地図上のピンクの線をクリックするか、上の候補ボタンを押してください。</p>
-    <div id="segment-result">区間を選ぶと、ここに記入欄が表示されます。</div>
+    <p class="small">選んだ村境の一区間について、川・水路に沿う部分や、途中で離れる部分を、資料ごとに記録する欄です。</p>
+    <div id="segment-result">地図上のピンクの線をクリックするか、上の候補ボタンを押すと、その区間が左右の地図で黄色く強調されます。</div>
   </section>
 
   <!-- 左右の資料情報 -->
@@ -63,10 +63,13 @@
     <div id="vector-result">地点を選ぶと表示します。</div>
   </section>
 
-  <!-- 選択地点のメモ：村境を選ばなくても使える -->
+  <!-- 選択地点のメモ：地点の座標と、左右で比較している資料の組み合わせごとに保存する -->
   <section class="wide-box" id="notes-box">
     <h2>選択地点のメモ｜家並みと微地形</h2>
     <p class="small">地図上の一点について、旧版地形図に描かれた家並みと、周囲の地形との位置関係を記録します。村境の区間を選ばなくても使えます。上の「クリック地点の地形分類」を見ながら記入してください。</p>
+    <p class="small">記入内容は、地点（約20 m以内を同じ地点とみなします）と、左右で比較している資料の組み合わせごとに保存されます。</p>
+    <p id="point-memo-target" class="point-memo-target"></p>
+    <p id="point-memo-status" class="small"></p>
     <label>家並みの位置（自分の判断）：
       <select id="note-position">
         <option value="">（まだ決めていない）</option>
@@ -77,16 +80,18 @@
       </select>
     </label>
     <label class="block">読み取ったことと、その根拠（どの資料のどこを見たか）：
-      <textarea id="note-text" rows="4" placeholder="例：家並みは、微高地の頂部と縁のどちらに並んでいますか。道や水路の向きと、地形分類の帯は重なっていますか。見た資料と場所も書いてください。"></textarea>
+      <textarea id="note-text" rows="4" placeholder="家並みは微高地の頂部と縁のどちらに並んでいますか。見た資料と、そう読んだ根拠を書いてください。"></textarea>
     </label>
     <p class="small">注意：旧版地形図の年代は「家並みが描かれていた時点」です。集落ができた年代ではありません。</p>
+    <div id="point-memo-list"></div>
+    <div id="point-legacy"></div>
   </section>
 
   <!-- 出典のコピー：地点のメモと区間のメモを、まとめてコピーする -->
   <section class="wide-box" id="copy-box">
-    <h2>出典のコピー</h2>
+    <h2>出典とメモのコピー</h2>
     <p class="small">左右の資料の出典、「選択地点のメモ」、「選択区間のメモ」を、まとめてコピーします。</p>
-    <button id="copy-button" type="button">出典をコピー</button>
+    <button id="copy-button" type="button">出典とメモをコピー</button>
     <span id="copy-status" class="small"></span>
     <details>
       <summary>コピーされる内容を見る</summary>
@@ -100,11 +105,13 @@
   </section>
 
   <footer>
-    <p>出典：地理院タイル（国土地理院） ／ 今昔マップ on the web（谷謙二） ／ 地図は <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> で表示しています。詳しい出典とライセンスは <a href="README.md">README.md</a> に記録しています。</p>
+    <p>出典：地理院タイル（国土地理院） ／ 今昔マップ on the web（谷謙二） ／ 地図は <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> で表示しています。詳しい出典とライセンスは <a href="readme.html">README</a> に記録しています。</p>
   </footer>
 
   <!-- Leaflet 本体（lowland.js より先に読み込む） -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- 循環段彩図（国土地理院 DEM5A から、ブラウザの中で描く） -->
+  <script src="dem-cyclic.js"></script>
   <script src="lowland.js"></script>
 </body>
 </html>

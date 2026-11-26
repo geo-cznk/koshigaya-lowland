@@ -52,3 +52,21 @@ footer { padding: 8px 12px; font-size: 0.8rem; color: #555; }
 @media (max-width: 800px) {
   .maps, .infos, .segment-cols { grid-template-columns: 1fr; }
 }
+
+/* 選択地点のメモ */
+.point-memo-target { margin: 4px 0; font-weight: bold; }
+#point-memo-list ul { padding-left: 1.2em; font-size: 0.85rem; }
+#point-memo-list li { margin: 4px 0; }
+.legacy-box { margin-top: 8px; padding: 6px 8px; background: #f1f1f1; border: 1px dashed #999; font-size: 0.85rem; }
+.legacy-box pre { margin: 4px 0; }
+
+/* 循環段彩図の凡例（地図の左下） */
+.cyclic-legend { background: rgba(255, 255, 255, 0.92); padding: 4px 8px 6px; border: 1px solid #888; border-radius: 4px; font-size: 11px; line-height: 1.4; width: 200px; }
+.cyclic-legend .bar { height: 12px; margin: 3px 0 0; border: 1px solid #555;
+  background: linear-gradient(to right, #ff00ff 0%, #00ffff 33.333%, #ffff00 66.667%, #ff00ff 100%); }
+.cyclic-legend .ticks { position: relative; height: 14px; }
+.cyclic-legend .ticks span { position: absolute; top: 0; white-space: nowrap; }
+.cyclic-legend .ticks .t0 { left: 0; }
+.cyclic-legend .ticks .t1 { left: 33.333%; transform: translateX(-50%); }
+.cyclic-legend .ticks .t2 { left: 66.667%; transform: translateX(-50%); }
+.cyclic-legend .ticks .t3 { right: 0; }

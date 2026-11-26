@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>README（出典・ライセンス・加工方法）</title>
+  <style>
+    body { margin: 0; padding: 12px 16px; font-family: sans-serif; line-height: 1.7; }
+    pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <p><a href="lowland.html">← 沖積低地の集落と村境を読む に戻る</a>　／　<a href="README.md">README.md（元のファイル）</a></p>
+  <!-- README.md は Markdown のファイルで、ブラウザが直接開くと表示されずにダウンロードされることがある。
+       そこで同じフォルダの README.md を読み込んで、文字としてそのまま表示する -->
+  <pre id="readme">読み込み中…</pre>
+  <script>
+    fetch('README.md')
+      .then((res) => {
+        if (!res.ok) throw new Error('README.md を取得できませんでした（' + res.status + '）');
+        return res.text();
+      })
+      .then((text) => { document.getElementById('readme').textContent = text; })
+      .catch((err) => {
+        document.getElementById('readme').textContent =
+          '表示できませんでした：' + err.message + '。サーバー（python3 server.py）が動いているか確認してください。';
+      });
+  </script>
+</body>
+</html>

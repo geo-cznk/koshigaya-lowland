@@ -39,8 +39,8 @@
       ],
       "legendNote": "記号の意味は図式で決まります。図式名はまだ確認していないので、リンク先で図歴・凡例を確認してください。",
       "toCheck": [
-        "粕壁の書誌と配信図が、同じ図・同じ版か（今昔マップの図幅表・地理院の図歴で照合）",
-        "修正年（書誌に記載なし）。確認範囲外の地点の図名・縮尺・測量年・発行年"
+        "配信図の図幅の図名・測量年・修正年（今昔マップの図幅表・地理院の図歴で確認）",
+        "参考書誌の対応範囲外の地点の図名・縮尺・測量年・発行年"
       ]
     },
     {
@@ -225,6 +225,30 @@
       "demInfo": { "source": "拡大率13–16はDEM5A・5B・10Bなど（一覧の記載）。この地点の元DEMは未確認", "resolution": "未確認", "cycleInterval": "なし" },
       "links": [{ "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
       "toCheck": ["この地点で使われている元DEMの種類と解像度"]
+    },
+    {
+      "id": "cyclic10",
+      "name": "循環段彩図（10 m周期）",
+      "type": "dem",
+      "renderer": "cyclic",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png",
+      "minZoom": 12, "maxNativeZoom": 15,
+      "period": "10 m周期（標高データによる表現）",
+      "periodNote": "標高の表現で、年代なし。標高差10 mごとに同じ配色を繰り返し、微高地（自然堤防など）と周囲の低地のわずかな高低差を読む手がかり",
+      "provider": "国土地理院 標高タイル DEM5A（基盤地図情報 数値標高モデル）から、このページで描画",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）標高タイル DEM5A（基盤地図情報 数値標高モデル）を加工して、循環段彩図（10 m周期）と傾斜量図を作成",
+      "demInfo": {
+        "source": "国土地理院 標高タイル DEM5A（基盤地図情報 数値標高モデル、PNG形式）",
+        "resolution": "5 mメッシュ（拡大率15のタイルから描画。拡大率16以上は拡大表示）",
+        "cycleInterval": "10 m（標高0 mを基準に、0 m=マゼンタ、周期の1/3=シアン、2/3=黄、10 m=マゼンタ）",
+        "method": "標高から白黒の傾斜量図を作り（傾斜角0°で白、30°以上で黒）、その上に循環段彩の色を不透明度50％で重ねる。欠測の画素は透明",
+        "sourceUrl": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png（一覧：https://maps.gsi.go.jp/development/ichiran.html）"
+      },
+      "links": [
+        { "label": "地理院タイル一覧（標高タイルの項目）", "url": "https://maps.gsi.go.jp/development/ichiran.html" },
+        { "label": "循環段彩地形図（RCMap Lab）：配色の参照先", "url": "https://rcmap-lab.geo-cznk.chatgpt.site" }
+      ],
+      "toCheck": ["この地点で使われているDEM5Aの測量年・元データの種類（基盤地図情報の数値標高モデルの更新年）"]
     }
   ],
   "sheets": {
@@ -234,9 +258,9 @@
       "survey": "明治39年測図（1906年）",
       "publish": "明治43年10月30日発行（1910-10-30）",
       "revision": "書誌に記載なし",
-      "bibliography": "国土交通省 国土調査（土地利用分類図）の解説PDFにある資料欄の記載",
+      "bibliography": "国土交通省 国土調査 土地利用分類図「野田[南部]地区」の解説PDF（資料欄の記載）",
       "bibliographyUrl": "https://nlftp.mlit.go.jp/kokjo/inspect/landclassification/land/land_history_2011/mapdata/533966/533966_LU_ref.pdf",
-      "caveat": "このPDFは「野田[南部]地区の土地利用分類図」が資料に使った地形図を書いたものです。今昔マップの配信図が同じ図・同じ版かどうかは、PDFからは確認できていません。",
+      "note": "この参考書誌と配信図が同じ版かは、今昔マップの図幅表・地理院の図歴で確認してください。",
       "confirmedArea": { "lat": 35.89, "lng": 139.79, "radiusM": 1500, "label": "越谷中心部（35.89, 139.79）から約1.5 km以内" }
     }
   },
