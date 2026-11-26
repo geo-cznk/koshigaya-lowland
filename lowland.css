@@ -10,6 +10,12 @@ header a { color: #cfe8d8; }
 .pane h2 { margin: 0 0 4px; font-size: 1rem; }
 .map { height: 52vh; min-height: 340px; border: 1px solid #888; }
 .zoom-status { margin: 2px 0; font-size: 0.8rem; color: #8a4b00; min-height: 1.2em; }
+.village-bar { padding: 6px 12px; background: #fde9f3; border-top: 1px solid #e8b3cf; border-bottom: 1px solid #e8b3cf; }
+.village-bar label, .village-bar button { margin-right: 12px; }
+.village-notice { margin: 4px 0 0; font-size: 0.85rem; font-weight: bold; color: #8a0050; }
+.segment-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.segment-cols > div { border: 1px solid #ddd; padding: 6px 8px; background: #fff; }
+.segment-cols h4 { margin: 0 0 4px; font-size: 0.9rem; }
 .point-line { margin: 0; padding: 6px 12px; background: #fff7d6; font-weight: bold; }
 
 .info-box, .wide-box { border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; margin: 0; background: #fafafa; }
@@ -36,5 +42,5 @@ table.vec th, table.vec td { border: 1px solid #ccc; padding: 2px 8px; text-alig
 footer { padding: 8px 12px; font-size: 0.8rem; color: #555; }
 
 @media (max-width: 800px) {
-  .maps, .infos { grid-template-columns: 1fr; }
+  .maps, .infos, .segment-cols { grid-template-columns: 1fr; }
 }

@@ -30,7 +30,22 @@
     </section>
   </main>
 
+  <!-- 旧村境（背景とは独立したレイヤー）の操作 -->
+  <section class="village-bar">
+    <label><input type="checkbox" id="village-visible" checked> 幕末の推定村境を表示</label>
+    <label>透過率 <input type="range" id="village-transparency" min="0" max="90" step="5" value="20"> <span id="village-transparency-label">20%</span></label>
+    <button id="village-pick" type="button">越ヶ谷村と大沢村の境（推奨区間）を選ぶ</button>
+    <button id="village-clear" type="button">区間の選択を解除</button>
+    <p id="village-notice" class="village-notice"></p>
+  </section>
+
   <p id="point-line" class="point-line">地点：まだ選んでいません（地図をクリックしてください）</p>
+
+  <!-- 選んだ村境の区間（左右の画面で同じ区間が強調される） -->
+  <section class="wide-box" id="segment-box">
+    <h2>選んだ村境の区間</h2>
+    <div id="segment-result">地図上のピンクの線をクリックすると、その区間だけが左右で黄色く強調されます。</div>
+  </section>
 
   <!-- 左右の資料情報 -->
   <section class="infos">

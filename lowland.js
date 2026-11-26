@@ -10,7 +10,15 @@ const state = {
   point: null,         // 選んだ地点 { lat, lng }
   vector: { status: 'none', items: [], url: '', message: '' }, // 地形分類ベクトルの結果
   records: {},         // 利用者が書いた個別写真の記録（資料 id ごと）
+  villages: null,      // 旧村境の GeoJSON（data/villages_koshigaya.geojson）
+  villageVisible: true,
+  transparency: 20,    // 村境の透過率（%）
+  segmentId: null,     // 選んだ村境の区間 id（背景を替えても保つ）
+  reads: {},           // 利用者の読み取り：reads[区間id][資料id] = { overlap, text }
 };
+const PICK_SEGMENT = 'K09G09S00032-K09G09S00033-1'; // 推奨区間：越ヶ谷村と大沢村の境
+const villageLayers = {};   // 左右の村境の線（クリックできる）
+const highlightLayers = {}; // 左右の、選んだ区間の強調表示
 
 const sides = ['left', 'right'];
 const maps = {};        // 左右の Leaflet 地図
@@ -63,6 +71,7 @@ function setLayer(side, id) {
   updateZoomStatus(side);
   renderInfo(side);
   renderVector(); // 背景ラスタとの関係の表示が変わる
+  if (state.villages) renderSegment(); // 読み取り欄は、いま表示中の資料ごとに出す
   updatePreview();
 }
 
@@ -343,9 +352,11 @@ function buildCopyText() {
     + `選択地点：${p ? `北緯 ${p.lat.toFixed(5)}、東経 ${p.lng.toFixed(5)}（地図の拡大率 ${maps.left.getZoom()}）` : '未選択'}\n\n`
     + `━━ 資料に記載されていること ━━\n`
     + sideText('left') + '\n' + sideText('right') + '\n' + vectorText() + '\n'
+    + (state.villages ? segmentCopyText() + '\n' : '')
     + `━━ 利用者が地図を見て読み取ったこと（自分の判断） ━━\n`
     + `家並みの位置：${pos || '未記入'}\n`
-    + `読み取りと根拠：${note || '未記入'}\n\n`
+    + `読み取りと根拠：${note || '未記入'}\n`
+    + (state.villages ? segmentReadText() : '') + '\n'
     + `注意：地図の年代は、家並みが描かれていた時点を示す。集落の成立年代ではない。\n`
     + `出典表記：地理院タイル（国土地理院）／今昔マップ on the web（谷謙二）\n`;
 }
@@ -367,6 +378,146 @@ async function copySource() {
     document.querySelector('#notes-box details').open = true;
     status.textContent = '自動コピーできませんでした。下の内容を選んでコピーしてください。';
   }
+}
+
+// ===== 6.5 旧村境（背景とは独立したレイヤー） =====
+const VILLAGE_NOTICE = '幕末頃の村域を2015年の農業集落境界から推定した線です。幕末当時の境界そのものとは限りません。';
+const OVERLAP_CHOICES = [
+  '', '境界に沿って川・水路が見える', '境界の一部だけ川・水路に沿っている',
+  '川・水路とは重ならない', 'この資料では判断できない',
+];
+
+const featureOf = (id) => state.villages.features.find((f) => f.properties.id === id);
+const latlngsOf = (f) => f.geometry.coordinates.map(([lng, lat]) => [lat, lng]); // GeoJSON は 経度,緯度 の順
+
+function lineStyle() {
+  return { color: '#e6007e', weight: 3, opacity: 1 - state.transparency / 100, bubblingMouseEvents: false };
+}
+
+// 左右それぞれの地図に、同じ村境の線を作る（1つの線を2つの地図には載せられないので2つ作る）
+function createVillageLayers(side) {
+  villageLayers[side] = L.geoJSON(state.villages, {
+    style: lineStyle,
+    attribution: '幕末期近世村領域データセット（CODH作成）「幕末期近世村領域データ」（本田謙一氏）を加工 CC BY-SA 4.0',
+    onEachFeature: (feature, layer) => {
+      layer.bindTooltip(feature.properties.names.join(' ｜ '), { sticky: true });
+      layer.on('click', (e) => {
+        selectSegment(feature.properties.id);
+        selectPoint(e.latlng.lat, e.latlng.lng); // 線をクリックした場所を、選択地点にもする
+      });
+    },
+  });
+}
+
+// 表示・非表示、透過率、選んだ区間の強調を、左右の地図に反映する
+function applyVillageState() {
+  sides.forEach((side) => {
+    if (highlightLayers[side]) { maps[side].removeLayer(highlightLayers[side]); highlightLayers[side] = null; }
+    if (!state.villageVisible) {
+      maps[side].removeLayer(villageLayers[side]);
+      return;
+    }
+    villageLayers[side].addTo(maps[side]);
+    villageLayers[side].setStyle(lineStyle());
+    const f = state.segmentId && featureOf(state.segmentId);
+    if (f) {
+      const opacity = 1 - state.transparency / 100;
+      // 黒い縁の上に黄色い線を重ねて、どの背景の上でも見えるようにする
+      highlightLayers[side] = L.layerGroup([
+        L.polyline(latlngsOf(f), { color: '#222', weight: 9, opacity, interactive: false }),
+        L.polyline(latlngsOf(f), { color: '#ffe000', weight: 5, opacity, interactive: false }),
+      ]).addTo(maps[side]);
+    }
+  });
+  document.getElementById('village-notice').textContent =
+    state.villageVisible ? '表示中：' + VILLAGE_NOTICE : '村境は非表示です（選んだ区間は保たれています）。';
+}
+
+function selectSegment(id) {
+  state.segmentId = id;
+  applyVillageState();
+  renderSegment();
+  updatePreview();
+}
+
+function fitSegment() {
+  const f = featureOf(state.segmentId);
+  if (f) maps.left.fitBounds(L.latLngBounds(latlngsOf(f)), { maxZoom: 16, padding: [60, 60] }); // 右は同期で付いてくる
+}
+
+function villageLine(vid) {
+  const v = state.villages.villages[vid];
+  return `${v.mura_name}（${v.mura_yomi}）：${v.kuni_name}国${v.gun_name}／石高 ${v.kokudaka}／領分 ${v.ryobun}`;
+}
+
+function segmentSummary(f) {
+  const c = f.geometry.coordinates;
+  const a = c[0], b = c[c.length - 1];
+  const pt = (p) => `北緯${p[1].toFixed(5)}・東経${p[0].toFixed(5)}`;
+  return `${f.properties.names.join(' ｜ ')}の境（区間ID ${f.properties.id}）、長さ約${f.properties.length_m} m、両端：${pt(a)} 〜 ${pt(b)}`;
+}
+
+function readOf(layerId) {
+  return (state.reads[state.segmentId] || {})[layerId] || { overlap: '', text: '' };
+}
+
+function renderSegment() {
+  const box = document.getElementById('segment-result');
+  const f = state.segmentId && featureOf(state.segmentId);
+  if (!f) {
+    box.textContent = '地図上のピンクの線をクリックすると、その区間だけが左右で黄色く強調されます。';
+    return;
+  }
+  const form = (side) => {
+    const def = state.layerById[state.current[side]];
+    const r = readOf(def.id);
+    const opts = OVERLAP_CHOICES.map((o) => `<option value="${esc(o)}"${o === r.overlap ? ' selected' : ''}>${o || '（まだ決めていない）'}</option>`).join('');
+    return `<div><h4>${side === 'left' ? '左' : '右'}の資料で見たこと<br><span class="small">${esc(def.name)}（${esc(def.period)}）</span></h4>
+      <label>村境と川・水路の重なり（自分の判断）<br><select data-read="${esc(def.id)}" data-key="overlap">${opts}</select></label>
+      <label class="block">見たものと根拠<br><textarea rows="3" data-read="${esc(def.id)}" data-key="text" placeholder="例：境界に沿って細い水路が描かれている">${esc(r.text)}</textarea></label></div>`;
+  };
+  box.innerHTML = `
+    <h3>${esc(f.properties.names.join(' ｜ '))}の境（約${f.properties.length_m} m）</h3>
+    <p class="village-notice">${esc(VILLAGE_NOTICE)}</p>
+    <h4><span class="tag doc">データセットの記載</span>両側の村</h4>
+    <ul>${f.properties.villages.map((v) => `<li>${esc(villageLine(v))}</li>`).join('')}</ul>
+    <p class="small">村の表す時期：幕末期（慶応年間頃）の近世村。石高は旧高旧領取調帳による（データセット公式ページの記載）。区間ID：${esc(f.properties.id)}</p>
+    <h4><span class="tag user">自分の読み取り</span>背景を替えても、この区間の選択は保たれます</h4>
+    <div class="segment-cols">${form('left')}${form('right')}</div>
+    <p class="small">注意：境界と重なる川や旧河道らしい地形が見えても、川がいつ流れていたかは、この画面だけでは分かりません。別の資料で確かめます。</p>`;
+  box.querySelectorAll('[data-read]').forEach((el) => {
+    el.addEventListener('input', () => {
+      const all = (state.reads[state.segmentId] = state.reads[state.segmentId] || {});
+      all[el.dataset.read] = { ...(all[el.dataset.read] || { overlap: '', text: '' }), [el.dataset.key]: el.value };
+      updatePreview();
+    });
+  });
+}
+
+function segmentCopyText() {
+  const f = state.segmentId && featureOf(state.segmentId);
+  const src = state.villages && state.villages.source;
+  if (!f) return '■ 旧村境（幕末の推定村境）\n選択区間：未選択\n';
+  return '■ 旧村境（幕末の推定村境）\n'
+    + `選択区間：${segmentSummary(f)}\n`
+    + f.properties.villages.map((v) => `  - ${villageLine(v)}\n`).join('')
+    + '村の表す時期：幕末期（慶応年間頃）の近世村\n'
+    + `境界の由来：${src.shapeOrigin}\n`
+    + `境界データ：${src.dataset}（${src.license}）／配信：${src.tiles}／公式地図：https://geoshape.ex.nii.ac.jp/av/vector/\n`
+    + `加工：${src.method}（抽出日 ${src.extracted}）\n`;
+}
+
+function segmentReadText() {
+  if (!state.segmentId) return '';
+  const reads = state.reads[state.segmentId] || {};
+  const ids = [...new Set([state.current.left, state.current.right, ...Object.keys(reads)])];
+  const lines = ids.map((id) => {
+    const r = reads[id] || { overlap: '', text: '' };
+    const def = state.layerById[id];
+    return `  - ${def.name}（${def.period}）：${r.overlap || '未記入'}／根拠：${r.text.trim() || '未記入'}`;
+  });
+  return `村境と川・水路の重なり（資料ごとの自分の判断。選んだ区間：${state.segmentId}）：\n${lines.join('\n')}\n`
+    + '（川がいつ流れていたかは、別の資料で確かめる）\n';
 }
 
 // ===== 7. 起動 =====
@@ -395,6 +546,30 @@ async function start() {
     select.addEventListener('change', () => setLayer(side, select.value));
   });
   setupSync();
+
+  // 旧村境（抽出済みの GeoJSON）。読めなくても、ほかの機能は使えるようにしておく
+  try {
+    const res = await fetch('data/villages_koshigaya.geojson');
+    if (!res.ok) throw new Error('取得に失敗しました（' + res.status + '）');
+    state.villages = await res.json();
+    sides.forEach(createVillageLayers);
+    applyVillageState();
+    document.getElementById('village-visible').addEventListener('change', (e) => {
+      state.villageVisible = e.target.checked;
+      applyVillageState();
+    });
+    document.getElementById('village-transparency').addEventListener('input', (e) => {
+      state.transparency = Number(e.target.value);
+      document.getElementById('village-transparency-label').textContent = state.transparency + '%';
+      applyVillageState();
+    });
+    document.getElementById('village-pick').addEventListener('click', () => { selectSegment(PICK_SEGMENT); fitSegment(); });
+    document.getElementById('village-clear').addEventListener('click', () => selectSegment(null));
+  } catch (err) {
+    console.error(err);
+    document.getElementById('village-notice').textContent = '旧村境のデータを読み込めませんでした：' + err.message;
+  }
+
   sides.forEach((side) => setLayer(side, state.config.start[side]));
 
   document.getElementById('external-links').innerHTML = state.config.externalLinks
