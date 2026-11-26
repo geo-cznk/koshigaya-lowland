@@ -20,6 +20,8 @@ header a { color: #cfe8d8; }
 .pick-memo dd { margin: 0 0 4px 0; }
 .legend-box { font-size: 0.8rem; background: #eef3fa; padding: 4px 6px; margin: 4px 0; }
 .segment-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.segment-cols label { display: block; margin: 6px 0; }
+.segment-cols input[type=text] { width: 100%; box-sizing: border-box; }
 .segment-cols > div { border: 1px solid #ddd; padding: 6px 8px; background: #fff; }
 .segment-cols h4 { margin: 0 0 4px; font-size: 0.9rem; }
 .point-line { margin: 0; padding: 6px 12px; background: #fff7d6; font-weight: bold; }

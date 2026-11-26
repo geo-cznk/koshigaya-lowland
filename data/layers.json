@@ -9,7 +9,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
       "minZoom": 5, "maxNativeZoom": 18,
       "period": "現在",
-      "periodNote": "現在の地図。比較の手がかり（道・川・地名）として使う。",
+      "periodNote": "現在の地図（道・川・地名など、比較の手がかり）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
       "links": [{ "label": "地理院タイル一覧（利用規約へのリンクあり）", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
@@ -23,7 +23,7 @@
       "tms": true,
       "minZoom": 8, "maxNativeZoom": 15,
       "period": "1894–1915年",
-      "periodNote": "これはタイルセット全体の年代幅。実際の図は図幅ごとに測量年が違う。地図の年代は『その図に家並みが描かれていた時点』で、集落の成立年ではない。",
+      "periodNote": "タイルセット全体の年代幅（図幅ごとの測量年は別）。家並みや地形が描かれた時点の景観を示し、集落・地形・村境の成立年とは別",
       "provider": "今昔マップ on the web（谷謙二・埼玉大学教育学部）。原図は国土地理院発行の地形図",
       "attribution": "<a href='https://ktgis.net/kjmapw/' target='_blank' rel='noopener'>今昔マップ on the web</a>（谷謙二）",
       "sheetInfo": "kasukabe",
@@ -37,10 +37,10 @@
         { "label": "国土地理院 図歴（旧版地図）", "url": "https://www.gsi.go.jp/MAP/zureki.html" },
         { "label": "国立国会図書館 地形図の地図記号（図式の変遷と確認資料）", "url": "https://ndlsearch.ndl.go.jp/rnavi/maps/post_626" }
       ],
-      "legendNote": "地形図の記号は図式（明治33年式・明治42年式など）で決まっている。この地点の図の図式名は未確認。図の欄外の凡例と図歴で確認する（時期から推すと、明治39年測図は明治33年式の時期にあたるが、図式名の確認はしていない）。",
+      "legendNote": "記号の意味は図式で決まります。図式名はまだ確認していないので、リンク先で図歴・凡例を確認してください。",
       "toCheck": [
-        "この地点を含む図幅の図名・縮尺・測量年・修正年・発行年（タイルは図幅ごとの情報を返さない）",
-        "配信されている図が、書誌で確認した図と同じ版かどうか（今昔マップの図幅表・地理院の図歴で確認）"
+        "粕壁の書誌と配信図が、同じ図・同じ版か（今昔マップの図幅表・地理院の図歴で照合）",
+        "修正年（書誌に記載なし）。確認範囲外の地点の図名・縮尺・測量年・発行年"
       ]
     },
     {
@@ -51,7 +51,7 @@
       "tms": true,
       "minZoom": 8, "maxNativeZoom": 15,
       "period": "1928–1945年",
-      "periodNote": "タイルセット全体の年代幅。図幅ごとの測量・修正年は別に確認が必要。",
+      "periodNote": "タイルセット全体の年代幅（図幅ごとの測量・修正年は別）。家並みや地形が描かれた時点の景観を示し、集落・地形・村境の成立年とは別",
       "provider": "今昔マップ on the web（谷謙二・埼玉大学教育学部）。原図は国土地理院発行の地形図",
       "attribution": "<a href='https://ktgis.net/kjmapw/' target='_blank' rel='noopener'>今昔マップ on the web</a>（谷謙二）",
       "links": [
@@ -63,7 +63,7 @@
         { "label": "国土地理院 図歴（旧版地図）", "url": "https://www.gsi.go.jp/MAP/zureki.html" },
         { "label": "国立国会図書館 地形図の地図記号（図式の変遷と確認資料）", "url": "https://ndlsearch.ndl.go.jp/rnavi/maps/post_626" }
       ],
-      "legendNote": "地形図の記号は図式（明治33年式・明治42年式など）で決まっている。この地点の図の図式名は未確認。図の欄外の凡例と図歴で確認する（時期から推すと、明治39年測図は明治33年式の時期にあたるが、図式名の確認はしていない）。",
+      "legendNote": "記号の意味は図式で決まります。図式名はまだ確認していないので、リンク先で図歴・凡例を確認してください。",
       "toCheck": ["この地点を含む図幅の図名・縮尺・測量年・修正年・発行年"]
     },
     {
@@ -74,10 +74,10 @@
       "tms": true,
       "minZoom": 10, "maxNativeZoom": 16,
       "period": "1880年代（配信元の表記）",
-      "periodNote": "タイルセット全体の年代幅の表記。図ごとの測量年は原図の図歴で確認が必要。年代は『その図に家並みが描かれていた時点』で、集落の成立年ではない。",
+      "periodNote": "タイルセット全体の年代幅の表記（図ごとの測量年は原図の図歴で確認が必要）。家並みや地形が描かれた時点の景観を示し、集落・地形・村境の成立年とは別",
       "provider": "農研機構農業環境研究部門「歴史的農業環境閲覧システム」。原図は2万分の1迅速測図（国土地理院長の承認を得て複製。承認番号 平19総測、第10号）",
       "attribution": "<a href='https://habs.rad.naro.go.jp/' target='_blank' rel='noopener'>歴史的農業環境閲覧システム</a>（農研機構農業環境研究部門）CC BY 2.1 JP・迅速測図は国土地理院長の承認（平19総測第10号）による複製",
-      "warning": "配信元（habs.rad.naro.go.jp）は2026年12月11日17時頃に公開を停止する予定（公式の案内）。停止後はこの背景が表示されなくなる。拡大率10〜16は越谷で取得を確認した。",
+      "warning": "配信元（habs.rad.naro.go.jp）は、2026年12月11日17時頃に公開を停止する予定です（公式の案内）。停止後は、この背景が表示されなくなります。拡大率10–16は、越谷でタイルの取得を確認しています。",
       "links": [
         { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/" },
         { "label": "ミラーサイト（公式の案内先）", "url": "https://wata909.github.io/habs_mirror/" },
@@ -87,11 +87,11 @@
         { "label": "地図・空中写真閲覧サービスのFAQ（旧版地図の凡例について）", "url": "https://service.gsi.go.jp/map-photos/app/faq#legend" },
         { "label": "国立国会図書館 地形図の地図記号（図式の変遷と確認資料）", "url": "https://ndlsearch.ndl.go.jp/rnavi/maps/post_626" }
       ],
-      "legendNote": "迅速測図は着色された図で、川・堤・水田などが色や記号で描かれる。使われている記号の凡例は、この画面では未確認。確認先に当たって記録する。",
+      "legendNote": "迅速測図は、川・堤・水田などを色や記号で描いています。凡例はまだ確認していないので、リンク先で確認してください。",
       "toCheck": [
-        "原図の図名・測量年・修正の有無（原図の図歴。この画面のタイルからは分からない）",
+        "原図の図名・測量年・修正の有無（原図の図歴で確認。この画面のタイルからは不明）",
         "村境・水路・河岸・堤を表す記号の凡例",
-        "タイルURLは公式の利用案内に書かれておらず、ミラーサイトの地図スクリプトに書かれていたものを使っている。公開停止後は使えない可能性がある"
+        "タイルURLの出所（公式の利用案内になく、ミラーサイトの地図スクリプトにあったものを使用。公開停止後は使えない可能性あり）"
       ]
     },
     {
@@ -101,10 +101,10 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/ort_USA10/{z}/{x}/{y}.png",
       "minZoom": 10, "maxNativeZoom": 17,
       "period": "1945–1950年（合成画像の対象期間）",
-      "periodNote": "年代別の合成画像。個々の写真の撮影日ではない。",
+      "periodNote": "年代別の合成画像（個々の写真の撮影日とは別）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
-      "warning": "越谷中心部（35.89, 139.79付近）では、拡大率11以上のタイルが配信されていないことを確認した（404）。空白に見えるのは異常ではない。",
+      "warning": "越谷中心部（35.89, 139.79付近）では、拡大率11以上のタイルが配信されていません（404を確認）。空白に見えますが、異常ではありません。",
       "links": [
         { "label": "地図・空中写真閲覧サービス（個別写真の確認先）", "url": "https://service.gsi.go.jp/map-photos/" },
         { "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }
@@ -118,7 +118,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/ort_old10/{z}/{x}/{y}.png",
       "minZoom": 10, "maxNativeZoom": 17,
       "period": "1961–1969年（合成画像の対象期間）",
-      "periodNote": "年代別の合成画像。個々の写真の撮影日ではない。",
+      "periodNote": "年代別の合成画像（個々の写真の撮影日とは別）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
       "links": [
@@ -134,7 +134,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/gazo1/{z}/{x}/{y}.jpg",
       "minZoom": 10, "maxNativeZoom": 17,
       "period": "1974–1978年（合成画像の対象期間）",
-      "periodNote": "年代別の合成画像（国土画像情報）。個々の写真の撮影日ではない。",
+      "periodNote": "年代別の合成画像（国土画像情報。個々の写真の撮影日とは別）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
       "links": [
@@ -150,7 +150,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/gazo2/{z}/{x}/{y}.jpg",
       "minZoom": 10, "maxNativeZoom": 17,
       "period": "1979–1983年（合成画像の対象期間）",
-      "periodNote": "年代別の合成画像（国土画像情報）。個々の写真の撮影日ではない。",
+      "periodNote": "年代別の合成画像（国土画像情報。個々の写真の撮影日とは別）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
       "links": [
@@ -166,7 +166,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
       "minZoom": 14, "maxNativeZoom": 18,
       "period": "撮影年は場所により異なる（最新）",
-      "periodNote": "複数の空中写真から作った合成画像。撮影年は場所ごとに違う。",
+      "periodNote": "複数の空中写真から作った合成画像（撮影年は場所ごとに異なる）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
       "links": [
@@ -183,8 +183,8 @@
       "underlay": "std",
       "opacity": 0.75,
       "minZoom": 11, "maxNativeZoom": 16,
-      "period": "更新版（整備時期は地域ごとに異なる。原典の解説書で確認）",
-      "periodNote": "地形分類の年代は『作成時点で読み取った地形』であり、地形ができた時期ではない。",
+      "period": "更新版（整備時期は地域ごとに異なり、原典の解説書で確認）",
+      "periodNote": "作成時点で読み取った地形（地形ができた時期とは別）",
       "provider": "国土地理院（地理院タイル）。原典：治水地形分類図（更新版）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）治水地形分類図 更新版",
       "originType": "治水地形分類図（更新版）",
@@ -194,7 +194,7 @@
         { "label": "治水地形分類図 解説書（PDF）", "url": "https://www.gsi.go.jp/common/000106990.pdf" }
       ],
       "toCheck": [
-        "原図での分類名（例：旧河道（明瞭）か（不明瞭）か）。ラスタ画像の色からは区別できない場合がある。下の『クリック地点のベクトル情報』と、原典の凡例で確認する",
+        "原図での分類名（例：旧河道の明瞭／不明瞭。ラスタ画像の色では区別できない場合あり。下の「クリック地点の地形分類」と原典の凡例で確認）",
         "この地域の整備年・調査年（解説書）"
       ]
     },
@@ -205,7 +205,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png",
       "minZoom": 5, "maxNativeZoom": 15,
       "period": "標高データによる表現（撮影・測量年代は元DEMによる）",
-      "periodNote": "元のDEMの種類・解像度、色が一周する標高差は、この版では表示していない（今後、自作の循環段彩で扱う）。",
+      "periodNote": "元のDEMの種類・解像度、色が一周する標高差は未表示（今後、自作の循環段彩で対応予定）",
       "provider": "国土地理院（地理院タイル）。基盤地図情報 数値標高モデル",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）色別標高図",
       "demInfo": { "source": "未確認（地理院タイル一覧・解説ページで確認）", "resolution": "未確認", "cycleInterval": "なし（段彩の標高区分で表現）" },
@@ -219,7 +219,7 @@
       "url": "https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png",
       "minZoom": 2, "maxNativeZoom": 16,
       "period": "標高データによる表現",
-      "periodNote": "微高地・旧河道のわずかな高低が見えるかどうかを確かめる手がかり。",
+      "periodNote": "微高地・旧河道のわずかな高低を確かめる手がかり",
       "provider": "国土地理院（地理院タイル）。基盤地図情報 数値標高モデル",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）陰影起伏図",
       "demInfo": { "source": "拡大率13–16はDEM5A・5B・10Bなど（一覧の記載）。この地点の元DEMは未確認", "resolution": "未確認", "cycleInterval": "なし" },
@@ -233,15 +233,15 @@
       "scale": "1:50,000",
       "survey": "明治39年測図（1906年）",
       "publish": "明治43年10月30日発行（1910-10-30）",
-      "revision": "書誌に記載なし（未確認）",
+      "revision": "書誌に記載なし",
       "bibliography": "国土交通省 国土調査（土地利用分類図）の解説PDFにある資料欄の記載",
       "bibliographyUrl": "https://nlftp.mlit.go.jp/kokjo/inspect/landclassification/land/land_history_2011/mapdata/533966/533966_LU_ref.pdf",
-      "caveat": "このPDFは『野田[南部]地区の土地利用分類図』が資料に使った地形図を書いたもの。今昔マップの配信図が同じ図・同じ版かどうかは、PDFからは確認できていない。",
+      "caveat": "このPDFは「野田[南部]地区の土地利用分類図」が資料に使った地形図を書いたものです。今昔マップの配信図が同じ図・同じ版かどうかは、PDFからは確認できていません。",
       "confirmedArea": { "lat": 35.89, "lng": 139.79, "radiusM": 1500, "label": "越谷中心部（35.89, 139.79）から約1.5 km以内" }
     }
   },
   "externalLinks": [
-    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "迅速測図は背景の「迅速測図（1880年代・関東平野）」として選べる。配信元は2026年12月11日17時頃に公開停止の予定（公式ページの案内）。表示されないときは、ここから直接閲覧する。" },
+    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "迅速測図は、背景の「迅速測図（1880年代・関東平野）」としても選べます。配信元は2026年12月11日17時頃に公開停止の予定です（公式ページの案内）。表示されないときは、ここから直接閲覧してください。" },
     { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/", "note": "CC BY 2.1 JP。出典：農研機構農業環境研究部門" }
   ]
 }

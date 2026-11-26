@@ -37,7 +37,7 @@
     <button id="village-hold" type="button" title="押している間だけ線が消えます（選んだ区間は保たれます）">押している間だけ線を隠す</button>
     <button id="village-clear" type="button">区間の選択を解除</button>
     <p id="village-notice" class="village-notice"></p>
-    <p class="small">見比べる区間を選ぶ（押すと、その区間を選んで、左右の地図をその場所へ移動します）：</p>
+    <p class="small">見比べる区間を選びます。押すと、その区間を選んで、左右の地図をその場所へ移動します。</p>
     <div id="village-picks" class="picks"></div>
   </section>
 
@@ -45,8 +45,9 @@
 
   <!-- 選んだ村境の区間（左右の画面で同じ区間が強調される） -->
   <section class="wide-box" id="segment-box">
-    <h2>選んだ村境の区間</h2>
-    <div id="segment-result">地図上のピンクの線をクリックすると、その区間だけが左右で黄色く強調されます。</div>
+    <h2>選択区間のメモ｜村境と川・旧河道</h2>
+    <p class="small">選んだ村境の一区間について、川・水路に沿う部分や、途中で離れる部分を、資料ごとに記録します。地図上のピンクの線をクリックするか、上の候補ボタンを押してください。</p>
+    <div id="segment-result">区間を選ぶと、ここに記入欄が表示されます。</div>
   </section>
 
   <!-- 左右の資料情報 -->
@@ -62,10 +63,10 @@
     <div id="vector-result">地点を選ぶと表示します。</div>
   </section>
 
-  <!-- 読み取りと出典コピー -->
+  <!-- 選択地点のメモ：村境を選ばなくても使える -->
   <section class="wide-box" id="notes-box">
-    <h2>自分の読み取りと出典メモ</h2>
-    <p class="small">「資料に書いてあること」と「自分が地図を見て読み取ったこと」は別の欄に書きます。コピーした文章でも別々の見出しになります。</p>
+    <h2>選択地点のメモ｜家並みと微地形</h2>
+    <p class="small">地図上の一点について、旧版地形図に描かれた家並みと、周囲の地形との位置関係を記録します。村境の区間を選ばなくても使えます。上の「クリック地点の地形分類」を見ながら記入してください。</p>
     <label>家並みの位置（自分の判断）：
       <select id="note-position">
         <option value="">（まだ決めていない）</option>
@@ -76,9 +77,15 @@
       </select>
     </label>
     <label class="block">読み取ったことと、その根拠（どの資料のどこを見たか）：
-      <textarea id="note-text" rows="4" placeholder="例：左の旧版地形図では、○○に沿って家屋が並んでいる。右の写真では…"></textarea>
+      <textarea id="note-text" rows="4" placeholder="例：家並みは、微高地の頂部と縁のどちらに並んでいますか。道や水路の向きと、地形分類の帯は重なっていますか。見た資料と場所も書いてください。"></textarea>
     </label>
     <p class="small">注意：旧版地形図の年代は「家並みが描かれていた時点」です。集落ができた年代ではありません。</p>
+  </section>
+
+  <!-- 出典のコピー：地点のメモと区間のメモを、まとめてコピーする -->
+  <section class="wide-box" id="copy-box">
+    <h2>出典のコピー</h2>
+    <p class="small">左右の資料の出典、「選択地点のメモ」、「選択区間のメモ」を、まとめてコピーします。</p>
     <button id="copy-button" type="button">出典をコピー</button>
     <span id="copy-status" class="small"></span>
     <details>
@@ -93,7 +100,7 @@
   </section>
 
   <footer>
-    <p>出典：地理院タイル（国土地理院） ／ 今昔マップ on the web（谷謙二） ／ 地図は <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> で表示。詳しい出典とライセンスは <a href="README.md">README.md</a> に記録。</p>
+    <p>出典：地理院タイル（国土地理院） ／ 今昔マップ on the web（谷謙二） ／ 地図は <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> で表示しています。詳しい出典とライセンスは <a href="README.md">README.md</a> に記録しています。</p>
   </footer>
 
   <!-- Leaflet 本体（lowland.js より先に読み込む） -->

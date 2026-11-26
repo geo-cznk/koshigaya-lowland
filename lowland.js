@@ -33,6 +33,11 @@ let vectorToken = 0;    // 古い問い合わせの結果を捨てるための�
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+// 表示用の資料名。名前に年代が含まれる資料は、年代をもう一度出さない
+function layerLabel(def) {
+  const base = def.period.split('（')[0];
+  return def.name.includes(base) ? def.name : `${def.name}（${base}）`;
+}
 const link = (l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`;
 
 // ===== 1. 地図を作る =====
@@ -150,7 +155,7 @@ function recordHtml(def) {
   const r = state.records[def.id] || {};
   const field = (key, label) =>
     `<label>${label}<br><input type="text" data-record="${def.id}" data-key="${key}" value="${esc(r[key] || '')}"></label><br>`;
-  return `<h4><span class="tag user">利用者の記録</span>個別の写真（特定できたときだけ書く）</h4>
+  return `<h4><span class="tag user">利用者の記録</span>個別の写真（特定できたときだけ記入）</h4>
     <div class="record">
       <p class="small">上の期間は合成画像の対象期間です。撮影日ではありません。閲覧サービスで元の写真を特定できたら、ここに書きます。</p>
       ${field('agency', '撮影機関')}${field('date', '撮影日')}${field('course', 'コース番号')}${field('number', '写真番号')}${field('url', '閲覧ページのURL')}
@@ -179,7 +184,7 @@ function renderInfo(side) {
       <dt>年代の意味</dt><dd>${esc(def.periodNote)}</dd>
       <dt>配信元</dt><dd>${esc(def.provider)}</dd>
       <dt>タイルURL</dt><dd>${esc(def.url)}</dd>
-      <dt>元のタイル</dt><dd>拡大率 ${def.minZoom}〜${def.maxNativeZoom}</dd>
+      <dt>元のタイル</dt><dd>拡大率 ${def.minZoom}–${def.maxNativeZoom}</dd>
     </dl>
     ${sheetHtml(def)}
     ${demHtml(def)}
@@ -305,7 +310,7 @@ function recordText(def) {
   if (def.type !== 'photo') return '';
   const r = state.records[def.id] || {};
   const has = ['agency', 'date', 'course', 'number', 'url'].some((k) => r[k]);
-  if (!has) return '個別の写真：未特定（上の年代は合成画像の対象期間であり、撮影日ではない）\n';
+  if (!has) return '個別の写真：未特定（年代は合成画像の対象期間で、撮影日とは別）\n';
   return `個別の写真（利用者が閲覧サービスで確認して記入）：撮影機関=${r.agency || '未記入'} / 撮影日=${r.date || '未記入'} / コース番号=${r.course || '未記入'} / 写真番号=${r.number || '未記入'} / 閲覧ページ=${r.url || '未記入'}\n`;
 }
 
@@ -345,11 +350,29 @@ function vectorText() {
   return `■ 地形分類（ベクトルタイルから。背景のラスタとは別の情報源）\n${rows}\n取得元：${v.url}\n凡例対応表：https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html\n${rasterRelation().join('\n')}\n`;
 }
 
+// 選択地点のメモ（家並みと微地形）：どの座標に対する観察かが分かるようにする
+function pointMemoText() {
+  const p = state.point;
+  const pos = document.getElementById('note-position').value;
+  const note = document.getElementById('note-text').value.trim();
+  const shown = sides.map((side) => `${side === 'left' ? '左' : '右'}＝${layerLabel(state.layerById[state.current[side]])}`).join('／');
+  return '■ 選択地点のメモ｜家並みと微地形\n'
+    + `対象地点：${p ? `北緯 ${p.lat.toFixed(5)}、東経 ${p.lng.toFixed(5)}` : '未選択'}\n`
+    + `コピー時に表示していた資料：${shown}\n`
+    + `家並みの位置（自分の判断）：${pos || '未記入'}\n`
+    + `読み取りと根拠：${note || '未記入'}\n`;
+}
+
+// 選択区間のメモ（村境と川・旧河道）：どの区間・どの資料に対する観察かが分かるようにする
+function segmentMemoText() {
+  const f = state.segmentId && featureOf(state.segmentId);
+  if (!f) return '■ 選択区間のメモ｜村境と川・旧河道\n対象区間：未選択\n';
+  return `■ 選択区間のメモ｜村境と川・旧河道\n対象区間：${segmentSummary(f)}\n` + segmentReadText();
+}
+
 function buildCopyText() {
   const p = state.point;
   const today = new Date().toISOString().slice(0, 10);
-  const pos = document.getElementById('note-position').value;
-  const note = document.getElementById('note-text').value.trim();
   return `【出典メモ：沖積低地の集落と村境を読む】\n`
     + `参照日：${today}\n`
     + `選択地点：${p ? `北緯 ${p.lat.toFixed(5)}、東経 ${p.lng.toFixed(5)}（地図の拡大率 ${maps.left.getZoom()}）` : '未選択'}\n\n`
@@ -357,10 +380,9 @@ function buildCopyText() {
     + sideText('left') + '\n' + sideText('right') + '\n' + vectorText() + '\n'
     + (state.villages ? segmentCopyText() + '\n' : '')
     + `━━ 利用者が地図を見て読み取ったこと（自分の判断） ━━\n`
-    + `家並みの位置：${pos || '未記入'}\n`
-    + `読み取りと根拠：${note || '未記入'}\n`
-    + (state.villages ? segmentReadText() : '') + '\n'
-    + `注意：地図の年代は、家並みが描かれていた時点を示す。集落の成立年代ではない。\n`
+    + pointMemoText() + '\n'
+    + (state.villages ? segmentMemoText() + '\n' : '')
+    + `注意：地図の年代は、家並みや地形が描かれた時点を示します。集落・地形・村境の成立年ではありません。\n`
     + `出典表記：地理院タイル（国土地理院）／今昔マップ on the web（谷謙二）\n`;
 }
 
@@ -478,7 +500,7 @@ function segmentSummary(f) {
   const c = f.geometry.coordinates;
   const a = c[0], b = c[c.length - 1];
   const pt = (p) => `北緯${p[1].toFixed(5)}・東経${p[0].toFixed(5)}`;
-  return `${f.properties.names.join(' ｜ ')}の境（区間ID ${f.properties.id}）、長さ約${f.properties.length_m} m、両端：${pt(a)} 〜 ${pt(b)}`;
+  return `${f.properties.names.join(' ｜ ')}の境（区間ID ${f.properties.id}）、長さ約${f.properties.length_m} m、両端：${pt(a)}から${pt(b)}まで`;
 }
 
 const LINE_TYPES = [
@@ -502,7 +524,7 @@ function pickMemoHtml() {
     <dl class="pick-memo">
       <dt>場所の目印</dt><dd>${esc(p.landmark)}</dd>
       <dt>見比べ方</dt><dd>${esc(p.compare)}</dd>
-      <dt>作成者（Claude）が画像を見て気づいたこと（確定した判読ではない）</dt><dd>${esc(p.seen)}</dd>
+      <dt>参考メモ（AIによる仮の観察・要確認）</dt><dd>${esc(p.seen)}</dd>
     </dl>`;
 }
 
@@ -521,10 +543,10 @@ function renderSegment() {
         <select data-read="${esc(def.id)}" data-key="lineType">${optionsHtml(LINE_TYPES, r.lineType)}</select></label>
       <div class="legend-box"><b>地図記号・凡例の確認先</b><br>${esc(def.legendNote || '')}<br>${(def.legendLinks || []).map(link).join(' ／ ')}</div>
       <label>確認できた図式名（分かれば）<br><input type="text" data-read="${esc(def.id)}" data-key="legend" value="${esc(r.legend)}" placeholder="例：明治33年式（確認できたときだけ）"></label>` : '';
-    return `<div><h4>${side === 'left' ? '左' : '右'}の資料で見たこと<br><span class="small">${esc(def.name)}（${esc(def.period)}）</span></h4>
+    return `<div><h4>${side === 'left' ? '左' : '右'}の資料で見たこと<br><span class="small">${esc(layerLabel(def))}</span></h4>
       ${lineSel}
       <label>村境と川・水路の重なり（自分の判断）<br><select data-read="${esc(def.id)}" data-key="overlap">${optionsHtml(OVERLAP_CHOICES, r.overlap)}</select></label>
-      <label class="block">見たものと根拠<br><textarea rows="3" data-read="${esc(def.id)}" data-key="text" placeholder="例：境界に沿って細い水路が描かれている">${esc(r.text)}</textarea></label></div>`;
+      <label class="block">見たものと根拠<br><textarea rows="3" data-read="${esc(def.id)}" data-key="text" placeholder="例：境界に沿って細い水路が描かれています">${esc(r.text)}</textarea></label></div>`;
   };
   box.innerHTML = `
     <h3>${esc(f.properties.names.join(' ｜ '))}の境（約${f.properties.length_m} m）</h3>
@@ -537,7 +559,7 @@ function renderSegment() {
     <p class="small">線の下の細い線を読むときは、上の「押している間だけ線を隠す」を押したまま地図を見ます（旧版地形図では、村境は線の位置の下にある行政界・水路・河岸のどれかを見分けます）。</p>
     <div class="segment-cols">${form('left')}${form('right')}</div>
     <label class="block"><span class="tag user">自分の解釈</span> この区間について、二つ以上の資料を見比べて言えること：
-      <textarea rows="3" data-interp="1" placeholder="例：南側は川の湾曲に沿うが、北東側は川から離れる。ただし川がいつ流れていたかは別の資料で確かめる">${esc(state.interp[state.segmentId] || '')}</textarea></label>
+      <textarea rows="3" data-interp="1" placeholder="例：南側は川の湾曲に沿っていますが、北東側は川から離れています。川がいつ流れていたかは、別の資料で確かめます。">${esc(state.interp[state.segmentId] || '')}</textarea></label>
     <p class="small">注意：境界と重なる川や旧河道らしい地形が見えても、川がいつ流れていたかは、この画面だけでは分かりません。別の資料で確かめます。</p>`;
   box.querySelectorAll('[data-read]').forEach((el) => {
     const save = () => {
@@ -575,7 +597,7 @@ function segmentReadText() {
     ['map', '旧版地形図・迅速測図での観察'], ['photo', '空中写真での観察'],
     ['landform', '地形分類図での観察'], ['dem', '標高の表現での観察'], ['base', '現在の地図での観察'],
   ];
-  let out = `選んだ区間：${state.segmentId}\n`;
+  let out = '';
   groups.forEach(([type, title]) => {
     const list = ids.filter((id) => state.layerById[id].type === type);
     if (!list.length) return;
@@ -585,11 +607,11 @@ function segmentReadText() {
       const parts = [];
       if (type === 'map') parts.push(`見ている線の種類=${r.lineType || '未記入'}`, `図式名=${r.legend || '未確認'}`);
       parts.push(`村境と川・水路の重なり=${r.overlap || '未記入'}`);
-      return `  - ${def.name}（${def.period}）：${parts.join('／')}／根拠：${r.text.trim() || '未記入'}`;
+      return `  - ${layerLabel(def)}：${parts.join('／')}／根拠：${r.text.trim() || '未記入'}`;
     }).join('\n') + '\n';
   });
   out += `この区間についての解釈（自分の判断）：${(state.interp[state.segmentId] || '').trim() || '未記入'}\n`
-    + '（川がいつ流れていたかは、別の資料で確かめる）\n';
+    + '（川がいつ流れていたかは、別の資料で確かめます）\n';
   return out;
 }
 
