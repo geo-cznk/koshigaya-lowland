@@ -14,9 +14,11 @@ const state = {
   villageVisible: true,
   transparency: 20,    // 村境の透過率（%）
   segmentId: null,     // 選んだ村境の区間 id（背景を替えても保つ）
-  reads: {},           // 利用者の読み取り：reads[区間id][資料id] = { overlap, text }
+  reads: {},           // 利用者の読み取り：reads[区間id][資料id] = { overlap, lineType, legend, text }
+  interp: {},          // 利用者の解釈：interp[区間id] = 文章
+  picks: [],           // 見比べやすい区間の候補（data/segments.json）
+  hold: false,         // 「押している間だけ線を隠す」ボタンを押している間は true
 };
-const PICK_SEGMENT = 'K09G09S00032-K09G09S00033-1'; // 推奨区間：越ヶ谷村と大沢村の境
 const villageLayers = {};   // 左右の村境の線（クリックできる）
 const highlightLayers = {}; // 左右の、選んだ区間の強調表示
 
@@ -331,6 +333,7 @@ function sideText(side) {
     + `配信元：${def.provider}\n`
     + `タイルURL：${def.url}\n`
     + `原典・確認先：\n${links}\n`
+    + (def.legendLinks ? `地図記号・凡例の確認先：${def.legendNote || ''}\n${def.legendLinks.map((l) => `  - ${l.label}：${l.url}`).join('\n')}\n` : '')
     + (checks ? `この画面では未確認の情報：\n${checks}\n` : '');
 }
 
@@ -364,6 +367,7 @@ function buildCopyText() {
 function updatePreview() {
   if (!state.config) return;
   document.getElementById('copy-preview').textContent = buildCopyText();
+  saveNotes();
 }
 
 async function copySource() {
@@ -413,7 +417,7 @@ function createVillageLayers(side) {
 function applyVillageState() {
   sides.forEach((side) => {
     if (highlightLayers[side]) { maps[side].removeLayer(highlightLayers[side]); highlightLayers[side] = null; }
-    if (!state.villageVisible) {
+    if (!state.villageVisible || state.hold) {
       maps[side].removeLayer(villageLayers[side]);
       return;
     }
@@ -430,19 +434,39 @@ function applyVillageState() {
     }
   });
   document.getElementById('village-notice').textContent =
-    state.villageVisible ? '表示中：' + VILLAGE_NOTICE : '村境は非表示です（選んだ区間は保たれています）。';
+    state.hold ? '一時的に線を隠しています（ボタンを離すと戻ります。選んだ区間は保たれています）。'
+      : state.villageVisible ? '表示中：' + VILLAGE_NOTICE : '村境は非表示です（選んだ区間は保たれています）。';
 }
 
 function selectSegment(id) {
   state.segmentId = id;
   applyVillageState();
+  renderPicks();
   renderSegment();
   updatePreview();
 }
 
-function fitSegment() {
-  const f = featureOf(state.segmentId);
-  if (f) maps.left.fitBounds(L.latLngBounds(latlngsOf(f)), { maxZoom: 16, padding: [60, 60] }); // 右は同期で付いてくる
+// 候補の区間：ボタンを作る。押すと、その区間を選び、左右の地図をその場所へ動かす
+function renderPicks() {
+  const box = document.getElementById('village-picks');
+  box.innerHTML = '';
+  state.picks.forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = p.segmentId === state.segmentId ? 'active' : '';
+    b.textContent = `${p.number} ${p.title}（${p.short}）― ${p.tag}`;
+    b.addEventListener('click', () => selectPick(p));
+    box.appendChild(b);
+  });
+}
+
+function selectPick(p) {
+  maps.left.setView([p.view.lat, p.view.lng], p.view.zoom, { animate: false }); // 右は同期で付いてくる
+  selectSegment(p.segmentId);
+  // 区間の中ほどの点を、選択地点にする（出典コピーに地点が入る）
+  const c = featureOf(p.segmentId).geometry.coordinates;
+  const mid = c[Math.floor(c.length / 2)];
+  selectPoint(mid[1], mid[0]);
 }
 
 function villageLine(vid) {
@@ -457,23 +481,49 @@ function segmentSummary(f) {
   return `${f.properties.names.join(' ｜ ')}の境（区間ID ${f.properties.id}）、長さ約${f.properties.length_m} m、両端：${pt(a)} 〜 ${pt(b)}`;
 }
 
+const LINE_TYPES = [
+  '', '行政界（町村界・郡界などの境界線）', '水路・用水路', '川の岸（河岸）', '堤', '道',
+  'どの種類か判別できない', 'その他',
+];
+const emptyRead = () => ({ overlap: '', lineType: '', legend: '', text: '' });
+
 function readOf(layerId) {
-  return (state.reads[state.segmentId] || {})[layerId] || { overlap: '', text: '' };
+  return { ...emptyRead(), ...((state.reads[state.segmentId] || {})[layerId] || {}) };
+}
+
+const optionsHtml = (choices, selected) =>
+  choices.map((o) => `<option value="${esc(o)}"${o === selected ? ' selected' : ''}>${o || '（まだ決めていない）'}</option>`).join('');
+
+// 候補の区間なら、場所の目印・見比べ方・作成者が画像で見たことを出す（確定した判読ではない）
+function pickMemoHtml() {
+  const p = state.picks.find((x) => x.segmentId === state.segmentId);
+  if (!p) return '';
+  return `<h4><span class="tag doc">候補メモ</span>${esc(p.number)} ${esc(p.title)}：${esc(p.tag)}</h4>
+    <dl class="pick-memo">
+      <dt>場所の目印</dt><dd>${esc(p.landmark)}</dd>
+      <dt>見比べ方</dt><dd>${esc(p.compare)}</dd>
+      <dt>作成者（Claude）が画像を見て気づいたこと（確定した判読ではない）</dt><dd>${esc(p.seen)}</dd>
+    </dl>`;
 }
 
 function renderSegment() {
   const box = document.getElementById('segment-result');
   const f = state.segmentId && featureOf(state.segmentId);
   if (!f) {
-    box.textContent = '地図上のピンクの線をクリックすると、その区間だけが左右で黄色く強調されます。';
+    box.textContent = '地図上のピンクの線をクリックするか、上の候補ボタンを押すと、その区間だけが左右で黄色く強調されます。';
     return;
   }
   const form = (side) => {
     const def = state.layerById[state.current[side]];
     const r = readOf(def.id);
-    const opts = OVERLAP_CHOICES.map((o) => `<option value="${esc(o)}"${o === r.overlap ? ' selected' : ''}>${o || '（まだ決めていない）'}</option>`).join('');
+    const isMap = def.type === 'map';
+    const lineSel = isMap ? `<label>背景で見ている線の種類（自分の判断）<br>
+        <select data-read="${esc(def.id)}" data-key="lineType">${optionsHtml(LINE_TYPES, r.lineType)}</select></label>
+      <div class="legend-box"><b>地図記号・凡例の確認先</b><br>${esc(def.legendNote || '')}<br>${(def.legendLinks || []).map(link).join(' ／ ')}</div>
+      <label>確認できた図式名（分かれば）<br><input type="text" data-read="${esc(def.id)}" data-key="legend" value="${esc(r.legend)}" placeholder="例：明治33年式（確認できたときだけ）"></label>` : '';
     return `<div><h4>${side === 'left' ? '左' : '右'}の資料で見たこと<br><span class="small">${esc(def.name)}（${esc(def.period)}）</span></h4>
-      <label>村境と川・水路の重なり（自分の判断）<br><select data-read="${esc(def.id)}" data-key="overlap">${opts}</select></label>
+      ${lineSel}
+      <label>村境と川・水路の重なり（自分の判断）<br><select data-read="${esc(def.id)}" data-key="overlap">${optionsHtml(OVERLAP_CHOICES, r.overlap)}</select></label>
       <label class="block">見たものと根拠<br><textarea rows="3" data-read="${esc(def.id)}" data-key="text" placeholder="例：境界に沿って細い水路が描かれている">${esc(r.text)}</textarea></label></div>`;
   };
   box.innerHTML = `
@@ -482,15 +532,25 @@ function renderSegment() {
     <h4><span class="tag doc">データセットの記載</span>両側の村</h4>
     <ul>${f.properties.villages.map((v) => `<li>${esc(villageLine(v))}</li>`).join('')}</ul>
     <p class="small">村の表す時期：幕末期（慶応年間頃）の近世村。石高は旧高旧領取調帳による（データセット公式ページの記載）。区間ID：${esc(f.properties.id)}</p>
-    <h4><span class="tag user">自分の読み取り</span>背景を替えても、この区間の選択は保たれます</h4>
+    ${pickMemoHtml()}
+    <h4><span class="tag user">自分の読み取り</span>背景を替えても、この区間の記入内容は保たれます</h4>
+    <p class="small">線の下の細い線を読むときは、上の「押している間だけ線を隠す」を押したまま地図を見ます（旧版地形図では、村境は線の位置の下にある行政界・水路・河岸のどれかを見分けます）。</p>
     <div class="segment-cols">${form('left')}${form('right')}</div>
+    <label class="block"><span class="tag user">自分の解釈</span> この区間について、二つ以上の資料を見比べて言えること：
+      <textarea rows="3" data-interp="1" placeholder="例：南側は川の湾曲に沿うが、北東側は川から離れる。ただし川がいつ流れていたかは別の資料で確かめる">${esc(state.interp[state.segmentId] || '')}</textarea></label>
     <p class="small">注意：境界と重なる川や旧河道らしい地形が見えても、川がいつ流れていたかは、この画面だけでは分かりません。別の資料で確かめます。</p>`;
   box.querySelectorAll('[data-read]').forEach((el) => {
-    el.addEventListener('input', () => {
+    const save = () => {
       const all = (state.reads[state.segmentId] = state.reads[state.segmentId] || {});
-      all[el.dataset.read] = { ...(all[el.dataset.read] || { overlap: '', text: '' }), [el.dataset.key]: el.value };
+      all[el.dataset.read] = { ...emptyRead(), ...(all[el.dataset.read] || {}), [el.dataset.key]: el.value };
       updatePreview();
-    });
+    };
+    el.addEventListener('input', save);
+    el.addEventListener('change', save);
+  });
+  box.querySelector('[data-interp]').addEventListener('input', (e) => {
+    state.interp[state.segmentId] = e.target.value;
+    updatePreview();
   });
 }
 
@@ -510,14 +570,50 @@ function segmentCopyText() {
 function segmentReadText() {
   if (!state.segmentId) return '';
   const reads = state.reads[state.segmentId] || {};
-  const ids = [...new Set([state.current.left, state.current.right, ...Object.keys(reads)])];
-  const lines = ids.map((id) => {
-    const r = reads[id] || { overlap: '', text: '' };
-    const def = state.layerById[id];
-    return `  - ${def.name}（${def.period}）：${r.overlap || '未記入'}／根拠：${r.text.trim() || '未記入'}`;
+  const ids = [...new Set([state.current.left, state.current.right, ...Object.keys(reads)])].filter((id) => state.layerById[id]);
+  const groups = [
+    ['map', '旧版地形図・迅速測図での観察'], ['photo', '空中写真での観察'],
+    ['landform', '地形分類図での観察'], ['dem', '標高の表現での観察'], ['base', '現在の地図での観察'],
+  ];
+  let out = `選んだ区間：${state.segmentId}\n`;
+  groups.forEach(([type, title]) => {
+    const list = ids.filter((id) => state.layerById[id].type === type);
+    if (!list.length) return;
+    out += `${title}：\n` + list.map((id) => {
+      const def = state.layerById[id];
+      const r = { ...emptyRead(), ...(reads[id] || {}) };
+      const parts = [];
+      if (type === 'map') parts.push(`見ている線の種類=${r.lineType || '未記入'}`, `図式名=${r.legend || '未確認'}`);
+      parts.push(`村境と川・水路の重なり=${r.overlap || '未記入'}`);
+      return `  - ${def.name}（${def.period}）：${parts.join('／')}／根拠：${r.text.trim() || '未記入'}`;
+    }).join('\n') + '\n';
   });
-  return `村境と川・水路の重なり（資料ごとの自分の判断。選んだ区間：${state.segmentId}）：\n${lines.join('\n')}\n`
+  out += `この区間についての解釈（自分の判断）：${(state.interp[state.segmentId] || '').trim() || '未記入'}\n`
     + '（川がいつ流れていたかは、別の資料で確かめる）\n';
+  return out;
+}
+
+// 記入内容をこのブラウザに保存する（再読み込みしても残る。外部には送らない）
+const NOTES_KEY = 'lowland-notes-v1';
+function saveNotes() {
+  try {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({
+      reads: state.reads, interp: state.interp, records: state.records,
+      position: document.getElementById('note-position').value,
+      text: document.getElementById('note-text').value,
+    }));
+  } catch (err) { /* 保存できない環境では、保存せずに続ける */ }
+}
+function loadNotes() {
+  try {
+    const n = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null');
+    if (!n) return;
+    state.reads = n.reads || {};
+    state.interp = n.interp || {};
+    state.records = n.records || {};
+    document.getElementById('note-position').value = n.position || '';
+    document.getElementById('note-text').value = n.text || '';
+  } catch (err) { /* 壊れた保存内容は使わない */ }
 }
 
 // ===== 7. 起動 =====
@@ -563,13 +659,26 @@ async function start() {
       document.getElementById('village-transparency-label').textContent = state.transparency + '%';
       applyVillageState();
     });
-    document.getElementById('village-pick').addEventListener('click', () => { selectSegment(PICK_SEGMENT); fitSegment(); });
     document.getElementById('village-clear').addEventListener('click', () => selectSegment(null));
+    // 押している間だけ線を隠す（選んだ区間は保つ）
+    const hold = document.getElementById('village-hold');
+    const setHold = (v) => { if (state.hold !== v) { state.hold = v; applyVillageState(); } };
+    hold.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => hold.addEventListener(t, () => setHold(false)));
+    window.addEventListener('blur', () => setHold(false));
+    // 見比べやすい区間の候補（なくても、ほかの機能は使える）
+    try {
+      state.picks = (await (await fetch('data/segments.json')).json()).picks;
+      renderPicks();
+    } catch (err) { console.error(err); }
   } catch (err) {
     console.error(err);
     document.getElementById('village-notice').textContent = '旧村境のデータを読み込めませんでした：' + err.message;
   }
 
+  loadNotes();
+  // 左右の初期の資料を先に決めておく（左を設定する途中で、右の資料の情報も使うため）
+  sides.forEach((side) => { state.current[side] = state.config.start[side]; });
   sides.forEach((side) => setLayer(side, state.config.start[side]));
 
   document.getElementById('external-links').innerHTML = state.config.externalLinks

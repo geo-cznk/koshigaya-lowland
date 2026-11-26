@@ -32,6 +32,12 @@
         { "label": "タイル配信仕様", "url": "https://ktgis.net/kjmapw/tilemapservice.html" },
         { "label": "地図・空中写真閲覧サービス（地形図の図歴の確認先）", "url": "https://service.gsi.go.jp/map-photos/" }
       ],
+      "legendLinks": [
+        { "label": "地図・空中写真閲覧サービスのFAQ（旧版地図の凡例について）", "url": "https://service.gsi.go.jp/map-photos/app/faq#legend" },
+        { "label": "国土地理院 図歴（旧版地図）", "url": "https://www.gsi.go.jp/MAP/zureki.html" },
+        { "label": "国立国会図書館 地形図の地図記号（図式の変遷と確認資料）", "url": "https://ndlsearch.ndl.go.jp/rnavi/maps/post_626" }
+      ],
+      "legendNote": "地形図の記号は図式（明治33年式・明治42年式など）で決まっている。この地点の図の図式名は未確認。図の欄外の凡例と図歴で確認する（時期から推すと、明治39年測図は明治33年式の時期にあたるが、図式名の確認はしていない）。",
       "toCheck": [
         "この地点を含む図幅の図名・縮尺・測量年・修正年・発行年（タイルは図幅ごとの情報を返さない）",
         "配信されている図が、書誌で確認した図と同じ版かどうか（今昔マップの図幅表・地理院の図歴で確認）"
@@ -52,7 +58,41 @@
         { "label": "今昔マップ on the web", "url": "https://ktgis.net/kjmapw/" },
         { "label": "地図・空中写真閲覧サービス（図歴の確認先）", "url": "https://service.gsi.go.jp/map-photos/" }
       ],
+      "legendLinks": [
+        { "label": "地図・空中写真閲覧サービスのFAQ（旧版地図の凡例について）", "url": "https://service.gsi.go.jp/map-photos/app/faq#legend" },
+        { "label": "国土地理院 図歴（旧版地図）", "url": "https://www.gsi.go.jp/MAP/zureki.html" },
+        { "label": "国立国会図書館 地形図の地図記号（図式の変遷と確認資料）", "url": "https://ndlsearch.ndl.go.jp/rnavi/maps/post_626" }
+      ],
+      "legendNote": "地形図の記号は図式（明治33年式・明治42年式など）で決まっている。この地点の図の図式名は未確認。図の欄外の凡例と図歴で確認する（時期から推すと、明治39年測図は明治33年式の時期にあたるが、図式名の確認はしていない）。",
       "toCheck": ["この地点を含む図幅の図名・縮尺・測量年・修正年・発行年"]
+    },
+    {
+      "id": "rapid",
+      "name": "迅速測図（1880年代・関東平野）",
+      "type": "map",
+      "url": "https://habs.rad.naro.go.jp/rapid16/{z}/{x}/{y}.png",
+      "tms": true,
+      "minZoom": 10, "maxNativeZoom": 16,
+      "period": "1880年代（配信元の表記）",
+      "periodNote": "タイルセット全体の年代幅の表記。図ごとの測量年は原図の図歴で確認が必要。年代は『その図に家並みが描かれていた時点』で、集落の成立年ではない。",
+      "provider": "農研機構農業環境研究部門「歴史的農業環境閲覧システム」。原図は2万分の1迅速測図（国土地理院長の承認を得て複製。承認番号 平19総測、第10号）",
+      "attribution": "<a href='https://habs.rad.naro.go.jp/' target='_blank' rel='noopener'>歴史的農業環境閲覧システム</a>（農研機構農業環境研究部門）CC BY 2.1 JP・迅速測図は国土地理院長の承認（平19総測第10号）による複製",
+      "warning": "配信元（habs.rad.naro.go.jp）は2026年12月11日17時頃に公開を停止する予定（公式の案内）。停止後はこの背景が表示されなくなる。拡大率10〜16は越谷で取得を確認した。",
+      "links": [
+        { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/" },
+        { "label": "ミラーサイト（公式の案内先）", "url": "https://wata909.github.io/habs_mirror/" },
+        { "label": "ライセンス CC BY 2.1 JP", "url": "https://creativecommons.org/licenses/by/2.1/jp/" }
+      ],
+      "legendLinks": [
+        { "label": "地図・空中写真閲覧サービスのFAQ（旧版地図の凡例について）", "url": "https://service.gsi.go.jp/map-photos/app/faq#legend" },
+        { "label": "国立国会図書館 地形図の地図記号（図式の変遷と確認資料）", "url": "https://ndlsearch.ndl.go.jp/rnavi/maps/post_626" }
+      ],
+      "legendNote": "迅速測図は着色された図で、川・堤・水田などが色や記号で描かれる。使われている記号の凡例は、この画面では未確認。確認先に当たって記録する。",
+      "toCheck": [
+        "原図の図名・測量年・修正の有無（原図の図歴。この画面のタイルからは分からない）",
+        "村境・水路・河岸・堤を表す記号の凡例",
+        "タイルURLは公式の利用案内に書かれておらず、ミラーサイトの地図スクリプトに書かれていたものを使っている。公開停止後は使えない可能性がある"
+      ]
     },
     {
       "id": "ort_USA10",
@@ -201,7 +241,7 @@
     }
   },
   "externalLinks": [
-    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "農研機構の歴史的農業環境閲覧システムは2026年12月11日に公開停止の予定（公式ページの案内）。タイルの配信先が確認できるまで、この版ではリンクのみ。" },
+    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "迅速測図は背景の「迅速測図（1880年代・関東平野）」として選べる。配信元は2026年12月11日17時頃に公開停止の予定（公式ページの案内）。表示されないときは、ここから直接閲覧する。" },
     { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/", "note": "CC BY 2.1 JP。出典：農研機構農業環境研究部門" }
   ]
 }

@@ -13,6 +13,12 @@ header a { color: #cfe8d8; }
 .village-bar { padding: 6px 12px; background: #fde9f3; border-top: 1px solid #e8b3cf; border-bottom: 1px solid #e8b3cf; }
 .village-bar label, .village-bar button { margin-right: 12px; }
 .village-notice { margin: 4px 0 0; font-size: 0.85rem; font-weight: bold; color: #8a0050; }
+.picks button { display: block; text-align: left; margin: 2px 0; font-size: 0.9rem; }
+.picks button.active { background: #ffe000; border: 2px solid #222; }
+.pick-memo { background: #fffbe0; border: 1px solid #e0d27a; padding: 4px 8px; font-size: 0.85rem; }
+.pick-memo dt { font-weight: bold; }
+.pick-memo dd { margin: 0 0 4px 0; }
+.legend-box { font-size: 0.8rem; background: #eef3fa; padding: 4px 6px; margin: 4px 0; }
 .segment-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .segment-cols > div { border: 1px solid #ddd; padding: 6px 8px; background: #fff; }
 .segment-cols h4 { margin: 0 0 4px; font-size: 0.9rem; }

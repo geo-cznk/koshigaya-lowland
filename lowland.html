@@ -34,9 +34,11 @@
   <section class="village-bar">
     <label><input type="checkbox" id="village-visible" checked> 幕末の推定村境を表示</label>
     <label>透過率 <input type="range" id="village-transparency" min="0" max="90" step="5" value="20"> <span id="village-transparency-label">20%</span></label>
-    <button id="village-pick" type="button">越ヶ谷村と大沢村の境（推奨区間）を選ぶ</button>
+    <button id="village-hold" type="button" title="押している間だけ線が消えます（選んだ区間は保たれます）">押している間だけ線を隠す</button>
     <button id="village-clear" type="button">区間の選択を解除</button>
     <p id="village-notice" class="village-notice"></p>
+    <p class="small">見比べる区間を選ぶ（押すと、その区間を選んで、左右の地図をその場所へ移動します）：</p>
+    <div id="village-picks" class="picks"></div>
   </section>
 
   <p id="point-line" class="point-line">地点：まだ選んでいません（地図をクリックしてください）</p>
