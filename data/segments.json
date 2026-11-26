@@ -1,5 +1,5 @@
 {
-  "_説明": "村境の区間のうち、見比べやすい候補。segmentId は data/villages_koshigaya.geojson の区間ID。seen は作成者（Claude）が画像を見て気づいたことで、確定した判読結果ではない。判断は利用者が画面の読み取り欄に書く。",
+  "_説明": "村境の区間のうち、見比べやすい候補。segmentId は data/villages_koshigaya.geojson の区間ID。seen は Claude Code が画像を見て気づいたことで、確定した判読結果ではない。判断は利用者が画面の読み取り欄に書く。",
   "picks": [
     {
       "segmentId": "K09G09S00033-K09G09S00057-1",

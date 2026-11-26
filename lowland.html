@@ -65,12 +65,12 @@
 
   <!-- 選択地点のメモ：地点の座標と、左右で比較している資料の組み合わせごとに保存する -->
   <section class="wide-box" id="notes-box">
-    <h2>選択地点のメモ｜家並みと微地形</h2>
-    <p class="small">地図上の一点について、旧版地形図に描かれた家並みと、周囲の地形との位置関係を記録します。村境の区間を選ばなくても使えます。上の「クリック地点の地形分類」を見ながら記入してください。</p>
+    <h2>選択地点のメモ｜集落と微地形</h2>
+    <p class="small">地図上の一点について、旧版地形図に描かれた集落の位置と、周囲の地形との位置関係を記録します。村境の区間を選ばなくても使えます。上の「クリック地点の地形分類」を見ながら記入してください。</p>
     <p class="small">記入内容は、地点（約20 m以内を同じ地点とみなします）と、左右で比較している資料の組み合わせごとに保存されます。</p>
     <p id="point-memo-target" class="point-memo-target"></p>
     <p id="point-memo-status" class="small"></p>
-    <label>家並みの位置（自分の判断）：
+    <label>集落の位置（自分の判断）：
       <select id="note-position">
         <option value="">（まだ決めていない）</option>
         <option>微高地の頂部に沿っている</option>
@@ -80,9 +80,9 @@
       </select>
     </label>
     <label class="block">読み取ったことと、その根拠（どの資料のどこを見たか）：
-      <textarea id="note-text" rows="4" placeholder="家並みは微高地の頂部と縁のどちらに並んでいますか。見た資料と、そう読んだ根拠を書いてください。"></textarea>
+      <textarea id="note-text" rows="4" placeholder="集落は微高地の頂部と縁のどちらに並んでいますか。見た資料と、そう読んだ根拠を書いてください。"></textarea>
     </label>
-    <p class="small">注意：旧版地形図の年代は「家並みが描かれていた時点」です。集落ができた年代ではありません。</p>
+    <p class="small">注意：旧版地形図の年代は、集落が描かれていた時点です。集落ができた年代ではありません。</p>
     <div id="point-memo-list"></div>
     <div id="point-legacy"></div>
   </section>

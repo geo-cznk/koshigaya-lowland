@@ -335,7 +335,7 @@ function renderVector() {
     <p class="small">例：統合凡例が「旧河道」でも、原典の分類名が「旧河道（明瞭）」か「（不明瞭）」かで意味が違います。<a href="https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html" target="_blank" rel="noopener">凡例対応表</a>で確認してください。</p>`;
 }
 
-// ===== 5.5 選択地点のメモ（家並みと微地形） =====
+// ===== 5.5 選択地点のメモ（集落と微地形） =====
 const POINT_TOL_M = 20; // 同じ地点とみなす距離（m）
 
 function meters(a, b) {
@@ -385,7 +385,7 @@ function renderPointList() {
   const list = document.getElementById('point-memo-list');
   list.innerHTML = state.pointNotes.length
     ? '<h4>記入済みの地点メモ（押すと、その地点と資料の組み合わせに戻ります）</h4><ul>'
-      + state.pointNotes.map((n, i) => `<li>${esc(coordLabel(n))}｜${esc(pairLabel(n))}｜家並みの位置：${esc(n.position || '未記入')}
+      + state.pointNotes.map((n, i) => `<li>${esc(coordLabel(n))}｜${esc(pairLabel(n))}｜集落の位置：${esc(n.position || '未記入')}
         <button type="button" data-note="${i}">戻る</button></li>`).join('') + '</ul>'
     : '';
   list.querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', () => jumpToNote(state.pointNotes[Number(b.dataset.note)])));
@@ -393,7 +393,7 @@ function renderPointList() {
   const box = document.getElementById('point-legacy');
   box.innerHTML = state.legacy
     ? `<div class="legacy-box"><b>以前のメモ（地点・資料の記録なし）</b>
-        <pre>家並みの位置：${esc(state.legacy.position || '未記入')}\n${esc(state.legacy.text)}</pre>
+        <pre>集落の位置：${esc(state.legacy.position || '未記入')}\n${esc(state.legacy.text)}</pre>
         <span class="small">地点や資料が記録されていない、以前の形式のメモです。どの地点にも割り当てていません。</span>
         <button type="button" data-legacy-delete="1">このメモを削除</button></div>`
     : '';
@@ -489,12 +489,12 @@ function vectorText() {
   return `■ 地形分類（ベクトルタイルから。背景のラスタとは別の情報源）\n${rows}\n取得元：${v.url}\n凡例対応表：https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html\n${rasterRelation().join('\n')}\n`;
 }
 
-// 選択地点のメモ（家並みと微地形）：観察した座標と、観察に使った資料を、記録ごとに付ける
+// 選択地点のメモ（集落と微地形）：観察した座標と、観察に使った資料を、記録ごとに付ける
 function pointMemoText() {
   const pair = currentPair();
   const key = pairKey(pair.left, pair.right);
   const p = state.point;
-  let out = '■ 選択地点のメモ｜家並みと微地形\n'
+  let out = '■ 選択地点のメモ｜集落と微地形\n'
     + `現在の選択地点：${p ? coordLabel(p) : '未選択'}\n`
     + `現在画面に表示している資料：${pairLabel(pair)}\n`;
   const near = notesNear(p).sort((a, b) =>
@@ -504,12 +504,12 @@ function pointMemoText() {
   near.forEach((n, i) => {
     out += `  [${i + 1}] 観察に使った資料：${pairLabel(n)}${pairKey(n.left, n.right) === key ? '（現在の表示と同じ組み合わせ）' : ''}\n`
       + `      観察した地点：${coordLabel(n)}\n`
-      + `      家並みの位置（自分の判断）：${n.position || '未記入'}\n`
+      + `      集落の位置（自分の判断）：${n.position || '未記入'}\n`
       + `      読み取りと根拠：${n.text.trim() || '未記入'}\n`;
   });
   if (state.legacy) {
     out += '以前のメモ（地点・資料の記録なし）：\n'
-      + `  家並みの位置（自分の判断）：${state.legacy.position || '未記入'}\n`
+      + `  集落の位置（自分の判断）：${state.legacy.position || '未記入'}\n`
       + `  読み取りと根拠：${state.legacy.text.trim() || '未記入'}\n`;
   }
   return out;
@@ -534,7 +534,7 @@ function buildCopyText() {
     + `━━ 利用者が地図を見て読み取ったこと（自分の判断） ━━\n`
     + pointMemoText() + '\n'
     + (state.villages ? segmentMemoText() + '\n' : '')
-    + `注意：地図の年代は、家並みや地形が描かれた時点を示します。集落・地形・村境の成立年ではありません。\n`
+    + `注意：地図の年代は、集落や地形が描かれた時点を示します。集落・地形・村境の成立年ではありません。\n`
     + `出典表記：地理院タイル（国土地理院）／今昔マップ on the web（谷謙二）\n`;
 }
 
@@ -668,7 +668,7 @@ function readOf(layerId) {
 const optionsHtml = (choices, selected) =>
   choices.map((o) => `<option value="${esc(o)}"${o === selected ? ' selected' : ''}>${o || '（まだ決めていない）'}</option>`).join('');
 
-// 候補の区間なら、場所の目印・見比べ方・作成者が画像で見たことを出す（確定した判読ではない）
+// 候補の区間なら、場所の目印・見比べ方・AIが画像で見たことを出す（確定した判読ではない）
 function pickMemoHtml() {
   const p = state.picks.find((x) => x.segmentId === state.segmentId);
   if (!p) return '';
