@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>沖積低地の集落と村境を読む（越谷）</title>
+  <link rel="stylesheet" href="lowland.css">
+  <!-- Leaflet（地図表示ライブラリ、BSD 2-Clause）の見た目の設定。CDN から読み込む -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <header>
+    <h1>沖積低地の集落と村境を読む</h1>
+    <p class="lead">左右に別々の資料を表示して、同じ地点を見比べます。地図をクリックすると、左右に同じ地点が出て、見ている資料の情報が下に並びます。<a href="index.html">（忍城の絵図ページへ）</a></p>
+  </header>
+
+  <!-- 左右の地図 -->
+  <main class="maps">
+    <section class="pane">
+      <h2>左の資料</h2>
+      <label>背景：<select id="select-left"></select></label>
+      <div id="map-left" class="map"></div>
+      <p id="zoom-left" class="zoom-status"></p>
+    </section>
+    <section class="pane">
+      <h2>右の資料</h2>
+      <label>背景：<select id="select-right"></select></label>
+      <div id="map-right" class="map"></div>
+      <p id="zoom-right" class="zoom-status"></p>
+    </section>
+  </main>
+
+  <p id="point-line" class="point-line">地点：まだ選んでいません（地図をクリックしてください）</p>
+
+  <!-- 左右の資料情報 -->
+  <section class="infos">
+    <article id="info-left" class="info-box"></article>
+    <article id="info-right" class="info-box"></article>
+  </section>
+
+  <!-- 地形分類（ベクトル）：背景とは別の情報源 -->
+  <section class="wide-box" id="vector-box">
+    <h2>クリック地点の地形分類（ベクトルタイルから）</h2>
+    <p class="small">背景の画像（ラスタ）とは別のデータです。国土地理院の実験提供「地形分類（自然地形）」のGeoJSONタイルを、この地点で調べた結果です。</p>
+    <div id="vector-result">地点を選ぶと表示します。</div>
+  </section>
+
+  <!-- 読み取りと出典コピー -->
+  <section class="wide-box" id="notes-box">
+    <h2>自分の読み取りと出典メモ</h2>
+    <p class="small">「資料に書いてあること」と「自分が地図を見て読み取ったこと」は別の欄に書きます。コピーした文章でも別々の見出しになります。</p>
+    <label>家並みの位置（自分の判断）：
+      <select id="note-position">
+        <option value="">（まだ決めていない）</option>
+        <option>微高地の頂部に沿っている</option>
+        <option>微高地の縁に並んでいる</option>
+        <option>周囲の低地にも広がっている</option>
+        <option>この資料では判断できない</option>
+      </select>
+    </label>
+    <label class="block">読み取ったことと、その根拠（どの資料のどこを見たか）：
+      <textarea id="note-text" rows="4" placeholder="例：左の旧版地形図では、○○に沿って家屋が並んでいる。右の写真では…"></textarea>
+    </label>
+    <p class="small">注意：旧版地形図の年代は「家並みが描かれていた時点」です。集落ができた年代ではありません。</p>
+    <button id="copy-button" type="button">出典をコピー</button>
+    <span id="copy-status" class="small"></span>
+    <details>
+      <summary>コピーされる内容を見る</summary>
+      <pre id="copy-preview"></pre>
+    </details>
+  </section>
+
+  <section class="wide-box">
+    <h2>そのほかの資料（リンクのみ）</h2>
+    <ul id="external-links"></ul>
+  </section>
+
+  <footer>
+    <p>出典：地理院タイル（国土地理院） ／ 今昔マップ on the web（谷謙二） ／ 地図は <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> で表示。詳しい出典とライセンスは <a href="README.md">README.md</a> に記録。</p>
+  </footer>
+
+  <!-- Leaflet 本体（lowland.js より先に読み込む） -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="lowland.js"></script>
+</body>
+</html>

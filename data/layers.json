@@ -1,0 +1,207 @@
+{
+  "_説明": "左右の地図で選べる資料の一覧。URL・年代・出典・原典リンクはここに集めて、コード（lowland.js）とは分けている。type: map=旧版地形図 / photo=空中写真 / landform=地形分類 / dem=標高の表現 / base=現在の地図。minZoom/maxNativeZoom は『元のタイルがある拡大率』。",
+  "start": { "lat": 35.89, "lng": 139.79, "zoom": 14, "left": "kanto00", "right": "ort_old10" },
+  "layers": [
+    {
+      "id": "std",
+      "name": "標準地図（現在）",
+      "type": "base",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
+      "minZoom": 5, "maxNativeZoom": 18,
+      "period": "現在",
+      "periodNote": "現在の地図。比較の手がかり（道・川・地名）として使う。",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "links": [{ "label": "地理院タイル一覧（利用規約へのリンクあり）", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
+      "toCheck": []
+    },
+    {
+      "id": "kanto00",
+      "name": "今昔マップ 関東 1894–1915年",
+      "type": "map",
+      "url": "https://ktgis.net/kjmapw/kjtilemap/kanto/00/{z}/{x}/{y}.png",
+      "tms": true,
+      "minZoom": 8, "maxNativeZoom": 15,
+      "period": "1894–1915年",
+      "periodNote": "これはタイルセット全体の年代幅。実際の図は図幅ごとに測量年が違う。地図の年代は『その図に家並みが描かれていた時点』で、集落の成立年ではない。",
+      "provider": "今昔マップ on the web（谷謙二・埼玉大学教育学部）。原図は国土地理院発行の地形図",
+      "attribution": "<a href='https://ktgis.net/kjmapw/' target='_blank' rel='noopener'>今昔マップ on the web</a>（谷謙二）",
+      "sheetInfo": "kasukabe",
+      "links": [
+        { "label": "今昔マップ on the web", "url": "https://ktgis.net/kjmapw/" },
+        { "label": "タイル配信仕様", "url": "https://ktgis.net/kjmapw/tilemapservice.html" },
+        { "label": "地図・空中写真閲覧サービス（地形図の図歴の確認先）", "url": "https://service.gsi.go.jp/map-photos/" }
+      ],
+      "toCheck": [
+        "この地点を含む図幅の図名・縮尺・測量年・修正年・発行年（タイルは図幅ごとの情報を返さない）",
+        "配信されている図が、書誌で確認した図と同じ版かどうか（今昔マップの図幅表・地理院の図歴で確認）"
+      ]
+    },
+    {
+      "id": "kanto01",
+      "name": "今昔マップ 関東 1928–1945年",
+      "type": "map",
+      "url": "https://ktgis.net/kjmapw/kjtilemap/kanto/01/{z}/{x}/{y}.png",
+      "tms": true,
+      "minZoom": 8, "maxNativeZoom": 15,
+      "period": "1928–1945年",
+      "periodNote": "タイルセット全体の年代幅。図幅ごとの測量・修正年は別に確認が必要。",
+      "provider": "今昔マップ on the web（谷謙二・埼玉大学教育学部）。原図は国土地理院発行の地形図",
+      "attribution": "<a href='https://ktgis.net/kjmapw/' target='_blank' rel='noopener'>今昔マップ on the web</a>（谷謙二）",
+      "links": [
+        { "label": "今昔マップ on the web", "url": "https://ktgis.net/kjmapw/" },
+        { "label": "地図・空中写真閲覧サービス（図歴の確認先）", "url": "https://service.gsi.go.jp/map-photos/" }
+      ],
+      "toCheck": ["この地点を含む図幅の図名・縮尺・測量年・修正年・発行年"]
+    },
+    {
+      "id": "ort_USA10",
+      "name": "空中写真 1945–1950年",
+      "type": "photo",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/ort_USA10/{z}/{x}/{y}.png",
+      "minZoom": 10, "maxNativeZoom": 17,
+      "period": "1945–1950年（合成画像の対象期間）",
+      "periodNote": "年代別の合成画像。個々の写真の撮影日ではない。",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "warning": "越谷中心部（35.89, 139.79付近）では、拡大率11以上のタイルが配信されていないことを確認した（404）。空白に見えるのは異常ではない。",
+      "links": [
+        { "label": "地図・空中写真閲覧サービス（個別写真の確認先）", "url": "https://service.gsi.go.jp/map-photos/" },
+        { "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }
+      ],
+      "toCheck": ["元の単写真の撮影機関・撮影日・コース番号・写真番号（閲覧サービスで地点を検索して確認）"]
+    },
+    {
+      "id": "ort_old10",
+      "name": "空中写真 1961–1969年",
+      "type": "photo",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/ort_old10/{z}/{x}/{y}.png",
+      "minZoom": 10, "maxNativeZoom": 17,
+      "period": "1961–1969年（合成画像の対象期間）",
+      "periodNote": "年代別の合成画像。個々の写真の撮影日ではない。",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "links": [
+        { "label": "地図・空中写真閲覧サービス（個別写真の確認先）", "url": "https://service.gsi.go.jp/map-photos/" },
+        { "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }
+      ],
+      "toCheck": ["元の単写真の撮影機関・撮影日・コース番号・写真番号（閲覧サービスで地点を検索して確認）"]
+    },
+    {
+      "id": "gazo1",
+      "name": "空中写真 1974–1978年",
+      "type": "photo",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/gazo1/{z}/{x}/{y}.jpg",
+      "minZoom": 10, "maxNativeZoom": 17,
+      "period": "1974–1978年（合成画像の対象期間）",
+      "periodNote": "年代別の合成画像（国土画像情報）。個々の写真の撮影日ではない。",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "links": [
+        { "label": "地図・空中写真閲覧サービス（個別写真の確認先）", "url": "https://service.gsi.go.jp/map-photos/" },
+        { "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }
+      ],
+      "toCheck": ["元の単写真の撮影機関・撮影日・コース番号・写真番号"]
+    },
+    {
+      "id": "gazo2",
+      "name": "空中写真 1979–1983年",
+      "type": "photo",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/gazo2/{z}/{x}/{y}.jpg",
+      "minZoom": 10, "maxNativeZoom": 17,
+      "period": "1979–1983年（合成画像の対象期間）",
+      "periodNote": "年代別の合成画像（国土画像情報）。個々の写真の撮影日ではない。",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "links": [
+        { "label": "地図・空中写真閲覧サービス（個別写真の確認先）", "url": "https://service.gsi.go.jp/map-photos/" },
+        { "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }
+      ],
+      "toCheck": ["元の単写真の撮影機関・撮影日・コース番号・写真番号"]
+    },
+    {
+      "id": "seamlessphoto",
+      "name": "空中写真 最新（全国最新写真）",
+      "type": "photo",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+      "minZoom": 14, "maxNativeZoom": 18,
+      "period": "撮影年は場所により異なる（最新）",
+      "periodNote": "複数の空中写真から作った合成画像。撮影年は場所ごとに違う。",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "links": [
+        { "label": "地理院タイル一覧（出所明示の注意あり）", "url": "https://maps.gsi.go.jp/development/ichiran.html" },
+        { "label": "地図・空中写真閲覧サービス", "url": "https://service.gsi.go.jp/map-photos/" }
+      ],
+      "toCheck": ["この地点の撮影年・撮影機関（地理院タイル一覧の注記で、追加の出所明示が必要な場合を確認）"]
+    },
+    {
+      "id": "lcmfc2",
+      "name": "治水地形分類図 更新版（標準地図に重ねて表示）",
+      "type": "landform",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/lcmfc2/{z}/{x}/{y}.png",
+      "underlay": "std",
+      "opacity": 0.75,
+      "minZoom": 11, "maxNativeZoom": 16,
+      "period": "更新版（整備時期は地域ごとに異なる。原典の解説書で確認）",
+      "periodNote": "地形分類の年代は『作成時点で読み取った地形』であり、地形ができた時期ではない。",
+      "provider": "国土地理院（地理院タイル）。原典：治水地形分類図（更新版）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）治水地形分類図 更新版",
+      "originType": "治水地形分類図（更新版）",
+      "links": [
+        { "label": "地形分類の原典と解説", "url": "https://www.gsi.go.jp/bousaichiri/lfc_index.html" },
+        { "label": "統合凡例と原典の凡例対応表", "url": "https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html" },
+        { "label": "治水地形分類図 解説書（PDF）", "url": "https://www.gsi.go.jp/common/000106990.pdf" }
+      ],
+      "toCheck": [
+        "原図での分類名（例：旧河道（明瞭）か（不明瞭）か）。ラスタ画像の色からは区別できない場合がある。下の『クリック地点のベクトル情報』と、原典の凡例で確認する",
+        "この地域の整備年・調査年（解説書）"
+      ]
+    },
+    {
+      "id": "relief",
+      "name": "色別標高図",
+      "type": "dem",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png",
+      "minZoom": 5, "maxNativeZoom": 15,
+      "period": "標高データによる表現（撮影・測量年代は元DEMによる）",
+      "periodNote": "元のDEMの種類・解像度、色が一周する標高差は、この版では表示していない（今後、自作の循環段彩で扱う）。",
+      "provider": "国土地理院（地理院タイル）。基盤地図情報 数値標高モデル",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）色別標高図",
+      "demInfo": { "source": "未確認（地理院タイル一覧・解説ページで確認）", "resolution": "未確認", "cycleInterval": "なし（段彩の標高区分で表現）" },
+      "links": [{ "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
+      "toCheck": ["元のDEM（DEM5A/5B/10Bなど）と解像度、段彩の標高区分"]
+    },
+    {
+      "id": "hillshade",
+      "name": "陰影起伏図",
+      "type": "dem",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/hillshademap/{z}/{x}/{y}.png",
+      "minZoom": 2, "maxNativeZoom": 16,
+      "period": "標高データによる表現",
+      "periodNote": "微高地・旧河道のわずかな高低が見えるかどうかを確かめる手がかり。",
+      "provider": "国土地理院（地理院タイル）。基盤地図情報 数値標高モデル",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）陰影起伏図",
+      "demInfo": { "source": "拡大率13–16はDEM5A・5B・10Bなど（一覧の記載）。この地点の元DEMは未確認", "resolution": "未確認", "cycleInterval": "なし" },
+      "links": [{ "label": "地理院タイル一覧", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
+      "toCheck": ["この地点で使われている元DEMの種類と解像度"]
+    }
+  ],
+  "sheets": {
+    "kasukabe": {
+      "title": "5万分1地形図「粕壁」",
+      "scale": "1:50,000",
+      "survey": "明治39年測図（1906年）",
+      "publish": "明治43年10月30日発行（1910-10-30）",
+      "revision": "書誌に記載なし（未確認）",
+      "bibliography": "国土交通省 国土調査（土地利用分類図）の解説PDFにある資料欄の記載",
+      "bibliographyUrl": "https://nlftp.mlit.go.jp/kokjo/inspect/landclassification/land/land_history_2011/mapdata/533966/533966_LU_ref.pdf",
+      "caveat": "このPDFは『野田[南部]地区の土地利用分類図』が資料に使った地形図を書いたもの。今昔マップの配信図が同じ図・同じ版かどうかは、PDFからは確認できていない。",
+      "confirmedArea": { "lat": 35.89, "lng": 139.79, "radiusM": 1500, "label": "越谷中心部（35.89, 139.79）から約1.5 km以内" }
+    }
+  },
+  "externalLinks": [
+    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "農研機構の歴史的農業環境閲覧システムは2026年12月11日に公開停止の予定（公式ページの案内）。タイルの配信先が確認できるまで、この版ではリンクのみ。" },
+    { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/", "note": "CC BY 2.1 JP。出典：農研機構農業環境研究部門" }
+  ]
+}

@@ -1,0 +1,40 @@
+/* 沖積低地の集落と村境を読む：見た目の設定 */
+body { margin: 0; font-family: sans-serif; color: #222; line-height: 1.6; }
+header { padding: 8px 16px; background: #2b4a3b; color: #fff; }
+header h1 { margin: 0; font-size: 1.3rem; }
+header .lead { margin: 4px 0 0; font-size: 0.85rem; }
+header a { color: #cfe8d8; }
+
+/* 左右2列。画面が狭いときは縦に並べる */
+.maps, .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 12px; }
+.pane h2 { margin: 0 0 4px; font-size: 1rem; }
+.map { height: 52vh; min-height: 340px; border: 1px solid #888; }
+.zoom-status { margin: 2px 0; font-size: 0.8rem; color: #8a4b00; min-height: 1.2em; }
+.point-line { margin: 0; padding: 6px 12px; background: #fff7d6; font-weight: bold; }
+
+.info-box, .wide-box { border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; margin: 0; background: #fafafa; }
+.wide-box { margin: 8px 12px; }
+.info-box h3 { margin: 0 0 4px; font-size: 1rem; }
+.info-box h4 { margin: 10px 0 2px; font-size: 0.9rem; border-bottom: 1px solid #ddd; }
+.info-box dl { margin: 0; font-size: 0.85rem; }
+.info-box dt { font-weight: bold; float: left; clear: left; width: 9em; }
+.info-box dd { margin: 0 0 2px 9.5em; word-break: break-all; }
+.small { font-size: 0.8rem; color: #555; }
+.warn { color: #8a4b00; }
+.unchecked { color: #a00; }
+.tag { display: inline-block; font-size: 0.7rem; padding: 0 6px; border-radius: 8px; background: #e3e8e5; margin-right: 4px; }
+.tag.doc { background: #dbe9f7; }
+.tag.user { background: #f7e6c9; }
+
+.record input { width: 60%; margin: 1px 0; }
+.block { display: block; margin: 8px 0; }
+textarea { width: 100%; box-sizing: border-box; }
+button { padding: 6px 14px; font-size: 1rem; cursor: pointer; }
+pre { white-space: pre-wrap; background: #fff; border: 1px solid #ddd; padding: 8px; font-size: 0.8rem; }
+table.vec { border-collapse: collapse; font-size: 0.85rem; }
+table.vec th, table.vec td { border: 1px solid #ccc; padding: 2px 8px; text-align: left; }
+footer { padding: 8px 12px; font-size: 0.8rem; color: #555; }
+
+@media (max-width: 800px) {
+  .maps, .infos { grid-template-columns: 1fr; }
+}
