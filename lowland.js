@@ -38,6 +38,7 @@ function esc(s) {
 }
 // 表示用の資料名。名前に年代が含まれる資料は、年代をもう一度出さない
 function layerLabel(def) {
+  if (!def.period) return def.name; // 年代のない資料（循環段彩図）は、名前だけ
   const base = def.period.split('（')[0];
   return def.name.includes(base) ? def.name : `${def.name}（${base}）`;
 }
@@ -87,12 +88,12 @@ function setLayer(side, id) {
   updatePreview();
 }
 
-// 循環段彩図を選んだ側の地図に、1周期分の色の並びの凡例を出す（それ以外の資料では外す）
+// 循環段彩図を選んだ側の地図の右上に、1周期分の色の並びの凡例を出す（それ以外の資料では外す）
 const legendControls = {};
 function updateLegend(side, def) {
   if (legendControls[side]) { legendControls[side].remove(); legendControls[side] = null; }
   if (def.renderer !== 'cyclic') return;
-  const control = L.control({ position: 'bottomleft' });
+  const control = L.control({ position: 'topright' });
   control.onAdd = () => {
     const div = document.createElement('div');
     div.className = 'cyclic-legend';
@@ -100,7 +101,8 @@ function updateLegend(side, def) {
     div.innerHTML = `<b>循環段彩（10 m周期）</b>
       <div class="bar"></div>
       <div class="ticks"><span class="t0">0 m</span><span class="t1">約3.33 m</span><span class="t2">約6.67 m</span><span class="t3">10 m</span></div>
-      標高差10 mで同じ色に戻ります（標高0 mが基準）`;
+      標高差10 mで同じ色に戻ります（標高0 mが基準）
+      <div class="note">この色を、白黒の傾斜量図に不透明度50％で重ねています</div>`;
     L.DomEvent.disableClickPropagation(div); // 凡例を押しても、地点を選ばない
     return div;
   };
@@ -194,8 +196,8 @@ function demHtml(def) {
   const d = def.demInfo;
   const row = (label, value) => (value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '');
   return `<h4>標高データの情報</h4><dl>
-    ${row('元のDEM', d.source)}${row('メッシュ間隔・解像度', d.resolution)}${row('色が一周する標高差', d.cycleInterval)}
-    ${row('合成方法', d.method)}${row('出典URL', d.sourceUrl)}</dl>`;
+    ${row('元のDEM', d.source)}${row('メッシュ間隔', d.resolution)}${row('色が一周する標高差', d.cycleInterval)}
+    ${row('合成方法', d.method)}</dl>`;
 }
 
 function renderInfo(side) {
@@ -208,8 +210,8 @@ function renderInfo(side) {
     ${def.warning ? `<p class="warn">${esc(def.warning)}</p>` : ''}
     <h4><span class="tag doc">資料の記載</span>レイヤー全体</h4>
     <dl>
-      <dt>年代（幅）</dt><dd>${esc(def.period)}</dd>
-      <dt>年代の意味</dt><dd>${esc(def.periodNote)}</dd>
+      ${def.noAge ? '' : `<dt>年代（幅）</dt><dd>${esc(def.period)}</dd>
+      <dt>年代の意味</dt><dd>${esc(def.periodNote)}</dd>`}
       <dt>配信元</dt><dd>${esc(def.provider)}</dd>
       <dt>タイルURL</dt><dd>${esc(def.url)}</dd>
       <dt>元のタイル</dt><dd>拡大率 ${def.minZoom}–${def.maxNativeZoom}</dd>
@@ -458,7 +460,7 @@ function demText(def) {
   const d = def.demInfo;
   if (!d) return '';
   const row = (label, value) => (value ? `${label}：${value}\n` : '');
-  return row('元のDEM', d.source) + row('メッシュ間隔・解像度', d.resolution) + row('配色の周期（色が一周する標高差）', d.cycleInterval)
+  return row('元のDEM', d.source) + row('メッシュ間隔', d.resolution) + row('色が一周する標高差（配色の周期）', d.cycleInterval)
     + row('傾斜量図との合成方法', d.method) + row('出典URL', d.sourceUrl);
 }
 
@@ -468,12 +470,11 @@ function sideText(side) {
   const checks = (def.toCheck || []).map((t) => `  - ${t}`).join('\n');
   return `■ ${side === 'left' ? '左' : '右'}の画面\n`
     + `資料名：${def.name}\n`
-    + `レイヤー全体の年代幅：${def.period}\n`
-    + `年代の意味：${def.periodNote}\n`
+    + (def.noAge ? '' : `レイヤー全体の年代幅：${def.period}\n年代の意味：${def.periodNote}\n`)
     + sheetText(def)
     + recordText(def)
     + `配信元：${def.provider}\n`
-    + `タイルURL：${def.url}\n`
+    + (def.demInfo && def.demInfo.sourceUrl ? '' : `タイルURL：${def.url}\n`)
     + demText(def)
     + `原典・確認先：\n${links}\n`
     + (def.legendLinks ? `地図記号・凡例の確認先：${def.legendNote || ''}\n${def.legendLinks.map((l) => `  - ${l.label}：${l.url}`).join('\n')}\n` : '')

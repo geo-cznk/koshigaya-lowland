@@ -233,22 +233,21 @@
       "renderer": "cyclic",
       "url": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png",
       "minZoom": 12, "maxNativeZoom": 15,
-      "period": "10 m周期（標高データによる表現）",
-      "periodNote": "標高の表現で、年代なし。標高差10 mごとに同じ配色を繰り返し、微高地（自然堤防など）と周囲の低地のわずかな高低差を読む手がかり",
+      "noAge": true,
       "provider": "国土地理院 標高タイル DEM5A（基盤地図情報 数値標高モデル）から、このページで描画",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）標高タイル DEM5A（基盤地図情報 数値標高モデル）を加工して、循環段彩図（10 m周期）と傾斜量図を作成",
       "demInfo": {
         "source": "国土地理院 標高タイル DEM5A（基盤地図情報 数値標高モデル、PNG形式）",
-        "resolution": "5 mメッシュ（拡大率15のタイルから描画。拡大率16以上は拡大表示）",
-        "cycleInterval": "10 m（標高0 mを基準に、0 m=マゼンタ、周期の1/3=シアン、2/3=黄、10 m=マゼンタ）",
-        "method": "標高から白黒の傾斜量図を作り（傾斜角0°で白、30°以上で黒）、その上に循環段彩の色を不透明度50％で重ねる。欠測の画素は透明",
+        "resolution": "5 m（拡大率15のタイルから描画。拡大率16以上は拡大表示）",
+        "cycleInterval": "10 m（標高0 mを基準に、0 m=マゼンタ、周期の1/3=シアン、2/3=黄、10 m=マゼンタ。標高が10 m上がるごとに同じ色に戻る）",
+        "method": "標高から白黒の傾斜量図を作り（傾斜角0°で白、30°以上で黒）、その上に循環段彩を不透明度50％で重ねる。欠測の画素は透明",
         "sourceUrl": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png（一覧：https://maps.gsi.go.jp/development/ichiran.html）"
       },
       "links": [
         { "label": "地理院タイル一覧（標高タイルの項目）", "url": "https://maps.gsi.go.jp/development/ichiran.html" },
         { "label": "循環段彩地形図（RCMap Lab）：配色の参照先", "url": "https://rcmap-lab.geo-cznk.chatgpt.site" }
       ],
-      "toCheck": ["この地点で使われているDEM5Aの測量年・元データの種類（基盤地図情報の数値標高モデルの更新年）"]
+      "toCheck": ["この地点で使われているDEM5Aの測量年・元データの種類（基盤地図情報の数値標高モデルの更新年。DEMは標高の資料で、旧版地形図や空中写真の年代とは別）"]
     }
   ],
   "sheets": {

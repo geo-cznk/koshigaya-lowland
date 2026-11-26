@@ -30,9 +30,9 @@ header a { color: #cfe8d8; }
 .wide-box { margin: 8px 12px; }
 .info-box h3 { margin: 0 0 4px; font-size: 1rem; }
 .info-box h4 { margin: 10px 0 2px; font-size: 0.9rem; border-bottom: 1px solid #ddd; }
-.info-box dl { margin: 0; font-size: 0.85rem; }
-.info-box dt { font-weight: bold; float: left; clear: left; width: 9em; }
-.info-box dd { margin: 0 0 2px 9.5em; word-break: break-all; }
+.info-box dl { margin: 0; font-size: 0.85rem; display: grid; grid-template-columns: 11em 1fr; column-gap: 8px; row-gap: 2px; }
+.info-box dt { font-weight: bold; }
+.info-box dd { margin: 0; word-break: break-all; }
 .small { font-size: 0.8rem; color: #555; }
 .warn { color: #8a4b00; }
 .unchecked { color: #a00; }
@@ -60,7 +60,7 @@ footer { padding: 8px 12px; font-size: 0.8rem; color: #555; }
 .legacy-box { margin-top: 8px; padding: 6px 8px; background: #f1f1f1; border: 1px dashed #999; font-size: 0.85rem; }
 .legacy-box pre { margin: 4px 0; }
 
-/* 循環段彩図の凡例（地図の左下） */
+/* 循環段彩図の凡例（地図の右上。出典は地図の下端に出るので重ならない） */
 .cyclic-legend { background: rgba(255, 255, 255, 0.92); padding: 4px 8px 6px; border: 1px solid #888; border-radius: 4px; font-size: 11px; line-height: 1.4; width: 200px; }
 .cyclic-legend .bar { height: 12px; margin: 3px 0 0; border: 1px solid #555;
   background: linear-gradient(to right, #ff00ff 0%, #00ffff 33.333%, #ffff00 66.667%, #ff00ff 100%); }
@@ -70,3 +70,6 @@ footer { padding: 8px 12px; font-size: 0.8rem; color: #555; }
 .cyclic-legend .ticks .t1 { left: 33.333%; transform: translateX(-50%); }
 .cyclic-legend .ticks .t2 { left: 66.667%; transform: translateX(-50%); }
 .cyclic-legend .ticks .t3 { right: 0; }
+.cyclic-legend .note { margin-top: 2px; font-size: 10px; color: #444; }
+/* 出典が長くなって複数行になっても、読めるようにする */
+.leaflet-control-attribution { max-width: 100%; line-height: 1.35; font-size: 10px; }
