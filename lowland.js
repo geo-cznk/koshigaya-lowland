@@ -7,6 +7,7 @@ const state = {
   codes: null,         // landform_codes.json の中身
   layerById: {},       // id → 資料の定義
   current: { left: null, right: null }, // 左右で選んでいる資料の id
+  baseMultiply: { left: false, right: false }, // ベースマップを、資料の上に乗算で重ねるか（左右別）
   base: { left: 'none', right: 'none' },  // 左右のベースマップ（'std'＝標準地図、'pale'＝淡色地図、'none'＝なし）
   opacity: { left: 100, right: 100 },     // 左右の資料の不透明度（%）。ベースマップ・村境・絵図とは別の設定
   point: null,         // 選んだ地点 { lat, lng }
@@ -126,9 +127,19 @@ function setBase(side, baseId, quiet) {
     layer.addTo(maps[side]);
     baseLayers[side] = layer;
   }
+  applyBaseBlend(side);
   syncLayerControls(side);
   if (!quiet) { renderCompare(); updatePreview(); }
 }
+
+// 乗算のとき、ベースマップの層を資料の上（230）に移して、乗算で合成する。ふだんは資料の下（210）
+function applyBaseBlend(side) {
+  const pane = maps[side].getPane('basemap');
+  const on = state.baseMultiply[side] && state.base[side] !== 'none';
+  pane.style.zIndex = on ? 230 : 210;
+  pane.style.mixBlendMode = on ? 'multiply' : '';
+}
+
 
 function setOpacity(side, pct) {
   state.opacity[side] = pct;
@@ -143,6 +154,7 @@ function syncLayerControls(side) {
   const set = (id, fn) => { const el = document.getElementById(id + '-' + side); if (el) fn(el); };
   set('select', (el) => { el.value = state.current[side]; });
   set('base', (el) => { el.value = state.base[side]; });
+  set('multiply', (el) => { el.checked = state.baseMultiply[side]; el.disabled = state.base[side] === 'none'; });
   set('opacity', (el) => { el.value = state.opacity[side]; });
   set('opacity-label', (el) => { el.textContent = state.opacity[side] + '%'; });
 }
@@ -271,7 +283,7 @@ function bindFolds(box) {
     d.addEventListener('toggle', () => { foldState[d.dataset.fold] = d.open; });
   });
 }
-const baseName = (side) => (state.base[side] === 'none' ? 'なし' : state.layerById[state.base[side]].name);
+const baseName = (side) => (state.base[side] === 'none' ? 'なし' : state.layerById[state.base[side]].name + (state.baseMultiply[side] ? '（資料の上に乗算で合成）' : ''));
 const TYPE_LABELS = { base: '現在の地図', map: '旧版地形図', photo: '空中写真', landform: '地形分類図（ラスタ画像）', dem: '標高の表現' };
 
 function renderInfo(side) {
@@ -1007,6 +1019,12 @@ async function start() {
     select.value = state.config.start[side];
     select.addEventListener('change', () => setLayer(side, select.value));
     baseSelect.addEventListener('change', () => setBase(side, baseSelect.value));
+    document.getElementById('multiply-' + side).addEventListener('change', (e) => {
+      state.baseMultiply[side] = e.target.checked;
+      applyBaseBlend(side);
+      renderCompare();
+      updatePreview();
+    });
     document.getElementById('opacity-' + side).addEventListener('input', (e) => setOpacity(side, Number(e.target.value)));
   });
   setupSync();

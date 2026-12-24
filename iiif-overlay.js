@@ -21,7 +21,7 @@ const iiif = {
   defaultWidthM: 2000,
   rotation: 0,         // 度。右回りが＋
   transparency: 40,    // %（村境の「透過率」と同じ考え方。大きいほど透ける）
-  visible: true,
+  show: { left: true, right: true }, // 絵図を表示するか（左右の地図で別々）
   adjust: false,       // true の間は、地図の上で絵図をドラッグして動かせる
   layers: {},          // 左右の画像要素 { left: {map, img}, right: {map, img} }
 };
@@ -146,7 +146,7 @@ function iiifPlace(side, zoomTarget) {
   img.style.height = hNow + 'px';
   img.style.transform = `translate3d(${pt.x - wNow / 2}px, ${pt.y - hNow / 2}px, 0) rotate(${iiif.rotation}deg) scale(${k})`;
   img.style.opacity = String(1 - iiif.transparency / 100);
-  img.style.display = iiif.visible && iiif.loaded ? 'block' : 'none';
+  img.style.display = iiif.show[side] && iiif.loaded ? 'block' : 'none';
   img.style.pointerEvents = iiif.adjust ? 'auto' : 'none';
   img.style.cursor = iiif.adjust ? 'move' : '';
   img.style.touchAction = iiif.adjust ? 'none' : '';
@@ -204,10 +204,13 @@ function iiifBindDrag(side, img) {
 // ===== 操作パネル =====
 function iiifWidthToSlider(w) { return 50 * Math.log10(Math.min(IIIF_WIDTH_MAX, Math.max(IIIF_WIDTH_MIN, w)) / IIIF_WIDTH_MIN); }
 function iiifSliderToWidth(v) { return IIIF_WIDTH_MIN * 10 ** (Number(v) / 50); }
+// 左右それぞれの表示状態を、文にする
+const iiifShowText = () => `左：${iiif.show.left ? '表示' : '非表示'}・右：${iiif.show.right ? '表示' : '非表示'}`;
 const iiifFmtWidth = (w) => (w >= 1000 ? `${(w / 1000).toFixed(2)} km` : `${Math.round(w)} m`);
 
 function iiifSyncControls() {
-  iiifEl('iiif-visible').checked = iiif.visible;
+  iiifEl('iiif-show-left').checked = iiif.show.left;
+  iiifEl('iiif-show-right').checked = iiif.show.right;
   iiifEl('iiif-transparency').value = iiif.transparency;
   iiifEl('iiif-transparency-label').textContent = iiif.transparency + '%';
   iiifEl('iiif-scale').value = iiifWidthToSlider(iiif.widthM);
@@ -223,7 +226,7 @@ function iiifSyncControls() {
   mode.classList.toggle('on', iiif.adjust);
   const title = iiif.loaded ? ((iiif.preset && iiif.preset.title) || (iiif.meta && iiif.meta.label) || '絵図') : '';
   iiifEl('iiif-summary-state').textContent = iiif.loaded
-    ? `（${title}：${iiif.visible ? '表示中' : '非表示'}。${iiif.adjust ? 'ドラッグで絵図を動かすモード' : ''}）`
+    ? `（${title}：${iiifShowText()}。${iiif.adjust ? 'ドラッグで絵図を動かすモード' : ''}）`
     : '（未読み込み。開いて Manifest を読み込みます）';
 }
 
@@ -254,7 +257,9 @@ function iiifMove(dxFrac, dyFrac) {
 }
 
 function iiifBindControls() {
-  iiifEl('iiif-visible').addEventListener('change', (e) => { iiif.visible = e.target.checked; iiifRefresh(); iiifSyncControls(); updatePreview(); });
+  ['left', 'right'].forEach((side) => {
+    iiifEl('iiif-show-' + side).addEventListener('change', (e) => { iiif.show[side] = e.target.checked; iiifRefresh(); iiifSyncControls(); updatePreview(); });
+  });
   iiifEl('iiif-transparency').addEventListener('input', (e) => { iiif.transparency = Number(e.target.value); iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-scale').addEventListener('input', (e) => { iiif.widthM = iiifSliderToWidth(e.target.value); iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-rotate').addEventListener('input', (e) => { iiif.rotation = Number(e.target.value); iiifRefresh(); iiifSyncControls(); updatePreview(); });
@@ -368,7 +373,7 @@ async function iiifShowCanvas(i) {
     iiif.rotation = 0;
   }
   iiif.loaded = true;
-  iiif.visible = true;
+  iiif.show = { left: true, right: true };
   iiifEl('iiif-meta').innerHTML = iiifMetaHtml();
   iiifSetAttribution(true);
   iiifEnableControls(true);
@@ -389,7 +394,7 @@ function iiifCopyText() {
     + `Manifest の記載（所蔵機関・帰属）：${m.attribution || '記載なし（原典の目録で確認）'}\n`
     + `Manifest の記載（利用条件）：${m.license || '記載なし（原典の目録で確認）'}\n`
     + '位置合わせ：手作業による簡易的なもの（精密なジオリファレンスや幾何補正ではない）\n'
-    + `  いまの設定：中心 北緯 ${iiif.center.lat.toFixed(5)}・東経 ${iiif.center.lng.toFixed(5)}／横幅 約${iiifFmtWidth(iiif.widthM)}／回転 ${iiif.rotation.toFixed(1)}°／透過率 ${iiif.transparency}%／${iiif.visible ? '表示中' : '非表示'}\n`;
+    + `  いまの設定：中心 北緯 ${iiif.center.lat.toFixed(5)}・東経 ${iiif.center.lng.toFixed(5)}／横幅 約${iiifFmtWidth(iiif.widthM)}／回転 ${iiif.rotation.toFixed(1)}°／透過率 ${iiif.transparency}%／${iiifShowText()}\n`;
 }
 
 // ===== 起動（lowland.js の start() から、地図ができたあとに呼ぶ） =====
