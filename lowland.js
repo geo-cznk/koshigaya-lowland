@@ -663,7 +663,7 @@ function segmentMemoText() {
 // 出典表記の一覧。いつもの2つに、いま使っている資料の出典を足す
 function creditList() {
   const used = sides.map((s) => state.current[s]);
-  const list = ['地理院タイル（国土地理院）', '今昔マップ on the web（谷謙二）'];
+  const list = ['地理院タイル（国土地理院）https://maps.gsi.go.jp/development/ichiran.html', '今昔マップ on the web（谷謙二）'];
   if (used.includes('rapid')) list.push('農研機構 農研機構農業環境研究部門 歴史的農業環境閲覧システム（迅速測図）');
   if (state.villageVisible || state.segmentId) {
     list.push('『幕末期近世村領域データセット』（CODH作成）「幕末期近世村領域データ」（本田謙一氏）を加工。越谷周辺の村境の抽出・加工：細井星也。CC BY-SA 4.0');

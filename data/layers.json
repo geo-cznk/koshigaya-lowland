@@ -221,17 +221,19 @@
       "minZoom": 10, "maxNativeZoom": 16,
       "period": "整備時期は地域ごとに異なり、原典で確認",
       "periodNote": "作成時点で読み取った地形（地形ができた時期とは別）",
-      "provider": "国土地理院（地理院タイル）。原典：数値地図25000（土地条件）",
+      "provider": "国土地理院（地理院タイル）。原典：数値地図25000（土地条件）。基本測量成果（一覧ページの記載。ウェブサイトでのリアルタイム読み込みは、出典の明示のみで申請不要）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）数値地図25000（土地条件）",
       "originType": "数値地図25000（土地条件）",
       "links": [
         { "label": "地理院タイルの公式仕様（一覧）", "url": "https://maps.gsi.go.jp/development/ichiran.html" },
         { "label": "土地条件図の解説", "url": "https://www.gsi.go.jp/bousaichiri/lc_index.html" },
+        { "label": "数値地図25000（土地条件）凡例（PDF、公式）", "url": "https://cyberjapandata.gsi.go.jp/legend/lcm25k_2012/lc_legend.pdf" },
+        { "label": "国土地理院の地図の利用手続（基本測量成果の利用）", "url": "https://www.gsi.go.jp/LAW/2930-index.html" },
         { "label": "統合凡例と原典の凡例対応表", "url": "https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html" }
       ],
       "toCheck": [
         "この画像（ラスタ）の凡例。画像の色の意味は、原典の凡例で確認",
-        "この地域の整備年・調査年、利用条件（公式仕様の一覧ページと原典の解説で確認）",
+        "この地域の整備年・調査年（原典の解説で確認）",
         "「クリック地点の地形分類」の5桁コードの原典は「数値地図25000（土地条件）」と対応表に書かれているが、整備版・時期までは分からない"
       ]
     },
@@ -244,19 +246,20 @@
       "minZoom": 14, "maxNativeZoom": 16,
       "period": "初期整備版（整備時期は地域ごとに異なり、原典で確認）",
       "periodNote": "作成時点で読み取った地形（地形ができた時期とは別）",
-      "provider": "国土地理院（地理院タイル）。原典：土地条件図（初期整備版）",
+      "provider": "国土地理院（地理院タイル）。原典：土地条件図（初期整備版）。基本測量成果（一覧ページの記載。ウェブサイトでのリアルタイム読み込みは、出典の明示のみで申請不要）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）土地条件図（初期整備版）",
       "originType": "土地条件図（初期整備版）",
       "warning": "この資料は拡大率14以上で表示されます。クリック地点の地形分類（ベクトルタイル）の原典とは別の資料（版）です。",
       "links": [
         { "label": "地理院タイルの公式仕様（一覧）", "url": "https://maps.gsi.go.jp/development/ichiran.html" },
         { "label": "土地条件図の解説", "url": "https://www.gsi.go.jp/bousaichiri/lc_index.html" },
+        { "label": "土地条件図（初期整備版）の凡例（画像、公式）", "url": "https://cyberjapandata.gsi.go.jp/legend/LCM_hanrei.png" },
+        { "label": "国土地理院の地図の利用手続（基本測量成果の利用）", "url": "https://www.gsi.go.jp/LAW/2930-index.html" },
         { "label": "統合凡例と原典の凡例対応表", "url": "https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html" }
       ],
       "toCheck": [
         "この画像（ラスタ）の凡例。初期整備版の凡例は、数値地図25000（土地条件）と同じとは限らない",
-        "この地域に初期整備版があるか、整備年・調査年（原典の解説で確認）",
-        "利用条件（公式仕様の一覧ページと原典の解説で確認）"
+        "この地域に初期整備版があるか、整備年・調査年（原典の解説で確認）"
       ]
     },
     {
