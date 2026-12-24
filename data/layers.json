@@ -195,7 +195,6 @@
       "name": "治水地形分類図 更新版（標準地図に重ねて表示）",
       "type": "landform",
       "url": "https://cyberjapandata.gsi.go.jp/xyz/lcmfc2/{z}/{x}/{y}.png",
-      "suggestBase": "std",
       "defaultOpacity": 75,
       "minZoom": 11, "maxNativeZoom": 16,
       "period": "更新版（整備時期は地域ごとに異なり、原典の解説書で確認）",
