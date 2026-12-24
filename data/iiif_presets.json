@@ -1,0 +1,18 @@
+{
+  "_説明": "IIIF絵図の重ね合わせ（試験機能）で、ボタン1つで読み込める資料の情報。画像ファイル自体はここにもリポジトリにも入れず、IIIF Manifest から読み込む。この情報は、授業での実演用に、指示された公式目録の記載を写したもの。実際の Manifest の記載は、読み込み後に別に表示する。",
+  "presets": [
+    {
+      "id": "koshigaya-juku",
+      "buttonLabel": "越ケ谷宿村絵図を入れる",
+      "title": "越ケ谷宿村絵図",
+      "era": "江戸期",
+      "provider": "越谷市デジタルアーカイブ（アデアック）",
+      "holderNote": "所蔵機関は、公式目録の記載で確認する",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+      "attributionText": "越谷市デジタルアーカイブ「越ケ谷宿村絵図」（江戸期）CC BY 4.0",
+      "catalogUrl": "https://adeac.jp/koshigaya-city-digital-archives/catalog/mp082000-100041",
+      "manifestUrl": "https://adeac.jp/viewitem/koshigaya-city-digital-archives/viewer/iiif/2022-100030-060/manifest.json"
+    }
+  ]
+}

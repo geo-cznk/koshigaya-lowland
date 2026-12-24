@@ -73,3 +73,65 @@ footer { padding: 8px 12px; font-size: 0.8rem; color: #555; }
 .cyclic-legend .note { margin-top: 2px; font-size: 10px; color: #444; }
 /* 出典が長くなって複数行になっても、読めるようにする */
 .leaflet-control-attribution { max-width: 100%; line-height: 1.35; font-size: 10px; }
+
+/* ===== 発表用の情報欄（地図の大きさは変えない） ===== */
+/* 地点・コピー・ページ内の移動をまとめた帯 */
+.action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 12px; background: #fff7d6; border-bottom: 1px solid #e3d48a; }
+.action-bar .point-line { padding: 2px 0; background: none; flex: 1 1 22em; }
+.jump { flex-basis: 100%; font-size: 0.85rem; }
+.jump a { margin-right: 14px; }
+
+/* 折りたたみ（details）の見出し：h2 を横に並べて、普通の見出しのように見せる */
+details > summary { cursor: pointer; }
+details.wide-box > summary h2, details.memo-box > summary h2 { display: inline; font-size: 1.05rem; margin: 0; }
+details.fold { margin-top: 4px; }
+details.fold > summary { font-size: 0.85rem; color: #555; }
+.info-box details { margin: 4px 0; }
+.info-box details > summary { font-size: 0.85rem; font-weight: bold; }
+
+/* 資料情報（資料に記載されていること）は青系、自分のメモは橙系で、見た目を分ける */
+.area-title { margin: 8px 12px 0; padding: 4px 10px; font-size: 1rem; border-radius: 4px; }
+.doc-title { background: #dbe9f7; color: #1d3f66; }
+.memo-title { background: #f7e6c9; color: #6b4300; }
+.doc-box, .info-box { border-left: 6px solid #3b6ea5; background: #f4f8fc; }
+.memo-box { border-left: 6px solid #c47f17; background: #fffaf0; border-style: dashed; border-left-style: solid; }
+.memo-box textarea, .memo-box input[type=text], .memo-box select { background: #fff; border: 1px solid #c9a566; }
+.info-area .infos { padding-top: 4px; }
+.tag.exp { background: #e7dcf5; }
+
+/* 地形分類：原典がひと目で分かるように */
+.source-line { margin: 4px 0; font-size: 0.85rem; padding: 4px 8px; background: #e8f0fa; border-radius: 4px; }
+.raster-origin { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; font-size: 0.85rem; }
+.raster-origin > div { padding: 4px 8px; border: 1px solid #b7c9de; background: #fff; border-radius: 4px; }
+.relation { margin: 6px 0; padding: 4px 8px; border-left: 4px solid #8a4b00; background: #fff4e0; font-size: 0.85rem; }
+.relation.same { border-left-color: #2e7d32; background: #eaf5ea; }
+.vec .origin-5 { background: #e3f1e3; }
+.vec .origin-7 { background: #e3eefa; }
+
+/* 左右の比較表 */
+table.compare { border-collapse: collapse; width: 100%; font-size: 0.85rem; table-layout: fixed; }
+table.compare th, table.compare td { border: 1px solid #c5d3e3; padding: 3px 8px; text-align: left; vertical-align: top; word-break: break-all; }
+table.compare thead th { background: #dbe9f7; }
+table.compare tbody th { width: 9em; background: #eef3fa; }
+table.compare .diff { background: #fff4c2; }
+
+/* 資料情報カードの要点 */
+.info-box .key { margin: 0 0 4px; }
+.info-box .key-list { margin: 4px 0; padding-left: 1.2em; font-size: 0.85rem; }
+.badge-unchecked { display: inline-block; font-size: 0.75rem; color: #a00; border: 1px solid #a00; border-radius: 8px; padding: 0 6px; }
+
+/* IIIF絵図の重ね合わせ */
+.iiif-box { border-left: 6px solid #7a4fb5; background: #faf7fd; }
+.iiif-presets button { margin: 0 8px 6px 0; }
+.wide-input { width: 100%; box-sizing: border-box; max-width: 60em; }
+.iiif-meta dl { font-size: 0.85rem; display: grid; grid-template-columns: 12em 1fr; gap: 2px 8px; margin: 0; }
+.iiif-meta dt { font-weight: bold; }
+.iiif-meta dd { margin: 0; word-break: break-all; }
+.iiif-controls { margin-top: 8px; }
+.iiif-controls label { display: block; margin: 4px 0; }
+.iiif-controls .move-pad button { min-width: 2.4em; }
+.iiif-controls:disabled { opacity: 0.5; }
+
+@media (max-width: 800px) {
+  .raster-origin { grid-template-columns: 1fr; }
+}

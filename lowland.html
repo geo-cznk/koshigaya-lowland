@@ -30,6 +30,20 @@
     </section>
   </main>
 
+  <!-- 発表用の入口：地点・コピー・ページ内の移動 -->
+  <div class="action-bar">
+    <p id="point-line" class="point-line">地点：まだ選んでいません（地図をクリックしてください）</p>
+    <button id="copy-button-top" type="button" data-copy="1">出典とメモをコピー</button>
+    <span class="copy-status small" aria-live="polite"></span>
+    <nav class="jump" aria-label="ページ内の移動">
+      <a href="#vector-box">地形分類</a>
+      <a href="#compare-box">資料の比較</a>
+      <a href="#info-area">資料情報</a>
+      <a href="#memo-area">自分のメモ</a>
+      <a href="#iiif-box">絵図の重ね合わせ</a>
+    </nav>
+  </div>
+
   <!-- 旧村境（背景とは独立したレイヤー）の操作 -->
   <section class="village-bar">
     <label><input type="checkbox" id="village-visible" checked> 幕末の推定村境を表示</label>
@@ -37,35 +51,48 @@
     <button id="village-hold" type="button" title="押している間だけ線が消えます（選んだ区間は保たれます）">押している間だけ線を隠す</button>
     <button id="village-clear" type="button">区間の選択を解除</button>
     <p id="village-notice" class="village-notice"></p>
-    <p class="small">下の候補ボタンを押すと、左右の地図がその区間に移動します。</p>
-    <div id="village-picks" class="picks"></div>
+    <details class="fold" open>
+      <summary>見比べる区間の候補（押すと、左右の地図がその区間に移動します）</summary>
+      <div id="village-picks" class="picks"></div>
+    </details>
   </section>
 
-  <p id="point-line" class="point-line">地点：まだ選んでいません（地図をクリックしてください）</p>
-
-  <!-- 選んだ村境の区間（左右の画面で同じ区間が強調される） -->
-  <section class="wide-box" id="segment-box">
-    <h2>選択区間のメモ｜村境と川・旧河道</h2>
-    <p class="small">選んだ村境の一区間について、川・水路に沿う部分や、途中で離れる部分を、資料ごとに記録する欄です。</p>
-    <div id="segment-result">地図上のピンクの線をクリックするか、上の候補ボタンを押すと、その区間が左右の地図で黄色く強調されます。</div>
-  </section>
-
-  <!-- 左右の資料情報 -->
-  <section class="infos">
-    <article id="info-left" class="info-box"></article>
-    <article id="info-right" class="info-box"></article>
-  </section>
-
-  <!-- 地形分類（ベクトル）：背景とは別の情報源 -->
-  <section class="wide-box" id="vector-box">
-    <h2>クリック地点の地形分類（ベクトルタイルから）</h2>
-    <p class="small">背景の画像（ラスタ）とは別のデータです。国土地理院の実験提供「地形分類（自然地形）」のGeoJSONタイルを、この地点で調べた結果です。</p>
+  <!-- クリック地点の地形分類（ベクトル）：背景とは別の情報源 -->
+  <section class="wide-box doc-box" id="vector-box">
+    <h2><span class="tag doc">資料の記載</span>クリック地点の地形分類</h2>
+    <p class="source-line"><b>情報源：ベクトルタイル</b>（国土地理院の実験提供「地形分類（自然地形）」のGeoJSONタイル）。背景の画像（ラスタ）とは別のデータで、この地点の属性コードを調べた結果です。</p>
+    <div id="raster-origin" class="raster-origin"></div>
     <div id="vector-result">地点を選ぶと表示します。</div>
   </section>
 
+  <!-- 左右の資料情報の比較（要点だけ） -->
+  <details class="wide-box doc-box" id="compare-box" open>
+    <summary><h2><span class="tag doc">資料の記載</span>左右の資料の比較（要点）</h2></summary>
+    <div id="compare-table"></div>
+  </details>
+
+  <!-- 左右の資料情報（詳細は折りたたみ） -->
+  <section id="info-area" class="info-area">
+    <h2 class="area-title doc-title">資料情報｜資料に記載されていること</h2>
+    <div class="infos">
+      <article id="info-left" class="info-box"></article>
+      <article id="info-right" class="info-box"></article>
+    </div>
+  </section>
+
+  <!-- 自分のメモ（資料の記載とは別。自分の判断を書く場所） -->
+  <section id="memo-area" class="memo-area">
+    <h2 class="area-title memo-title">自分のメモ｜自分の判断を書く場所（資料の記載ではありません）</h2>
+  <!-- 選んだ村境の区間（左右の画面で同じ区間が強調される） -->
+  <details class="wide-box memo-box" id="segment-box" open>
+    <summary><h2><span class="tag user">自分のメモ</span>選択区間のメモ｜村境と川・旧河道</h2></summary>
+    <p class="small">選んだ村境の一区間について、川・水路に沿う部分や、途中で離れる部分を、資料ごとに記録する欄です。</p>
+    <div id="segment-result">地図上のピンクの線をクリックするか、上の候補ボタンを押すと、その区間が左右の地図で黄色く強調されます。</div>
+  </details>
+
   <!-- 選択地点のメモ：地点の座標と、左右で比較している資料の組み合わせごとに保存する -->
-  <section class="wide-box" id="notes-box">
-    <h2>選択地点のメモ｜集落と微地形</h2>
+  <details class="wide-box memo-box" id="notes-box" open>
+    <summary><h2><span class="tag user">自分のメモ</span>選択地点のメモ｜集落と微地形</h2></summary>
     <p class="small">地図上の一点について、旧版地形図に描かれた集落の位置と、周囲の地形との位置関係を記録します。村境の区間を選ばなくても使えます。上の「クリック地点の地形分類」を見ながら記入してください。</p>
     <p class="small">記入内容は、地点（約20 m以内を同じ地点とみなします）と、左右で比較している資料の組み合わせごとに保存されます。</p>
     <p id="point-memo-target" class="point-memo-target"></p>
@@ -85,24 +112,58 @@
     <p class="small">注意：旧版地形図の年代は、集落が描かれていた時点です。集落ができた年代ではありません。</p>
     <div id="point-memo-list"></div>
     <div id="point-legacy"></div>
+  </details>
+
   </section>
+
+  <!-- IIIF絵図の重ね合わせ（試験機能） -->
+  <details class="wide-box iiif-box" id="iiif-box">
+    <summary><h2><span class="tag exp">試験機能</span>IIIF絵図の重ね合わせ</h2></summary>
+    <p class="warn"><b>簡易的な位置合わせの試作です。精密なジオリファレンス（地図座標との対応づけ）や、幾何補正（ゆがみの補正）は行いません。</b>手で合わせた位置は、目安にすぎません。絵図は、左右の地図の同じ位置に重なります。</p>
+    <p class="small">IIIF Manifest の URL を入れて読み込むと、絵図が地図の上に重なります。画像ファイルはこのアプリに入れておらず、配信元から直接読み込みます。配信元がブラウザからの読み込みを許可していないと、読み込めないことがあります。</p>
+    <div id="iiif-presets" class="iiif-presets"></div>
+    <label class="block">IIIF Manifest の URL：
+      <input type="url" id="iiif-url" placeholder="https://…/manifest.json" class="wide-input"></label>
+    <button id="iiif-load" type="button">読み込む</button>
+    <p id="iiif-status" class="small" aria-live="polite"></p>
+    <label id="iiif-canvas-row" hidden>画像の選択：<select id="iiif-canvas"></select></label>
+    <div id="iiif-meta" class="iiif-meta"></div>
+    <fieldset id="iiif-controls" class="iiif-controls">
+      <legend>位置合わせの操作</legend>
+      <label><input type="checkbox" id="iiif-visible" checked> 絵図を表示する</label>
+      <label>透過率 <input type="range" id="iiif-transparency" min="0" max="90" step="5" value="40"> <span id="iiif-transparency-label">40%</span></label>
+      <label>拡大縮小 <input type="range" id="iiif-scale" min="0" max="100" step="0.5" value="40"> <span id="iiif-scale-label"></span></label>
+      <label>回転（右回りが＋） <input type="range" id="iiif-rotate" min="-180" max="180" step="0.5" value="0"> <span id="iiif-rotate-label">0.0°</span>
+        <button type="button" id="iiif-rotate-minus" aria-label="左に0.5度回す">−0.5°</button><button type="button" id="iiif-rotate-plus" aria-label="右に0.5度回す">＋0.5°</button></label>
+      <div class="move-pad">移動（北が上）：
+        <button type="button" id="iiif-up" aria-label="北へ動かす">↑</button>
+        <button type="button" id="iiif-left" aria-label="西へ動かす">←</button>
+        <button type="button" id="iiif-right" aria-label="東へ動かす">→</button>
+        <button type="button" id="iiif-down" aria-label="南へ動かす">↓</button>
+        <label><input type="checkbox" id="iiif-drag"> 地図の上でドラッグして動かす（オンの間は、絵図の上で地図を動かせません）</label>
+      </div>
+      <button type="button" id="iiif-reset">位置調整のリセット</button>
+      <span class="small">（位置・大きさ・向きを初期状態に戻し、いま地図の中央に見えている場所に置き直します）</span>
+      <p id="iiif-position" class="small"></p>
+    </fieldset>
+  </details>
 
   <!-- 出典のコピー：地点のメモと区間のメモを、まとめてコピーする -->
   <section class="wide-box" id="copy-box">
     <h2>出典とメモのコピー</h2>
     <p class="small">左右の資料の出典、「選択地点のメモ」、「選択区間のメモ」を、まとめてコピーします。</p>
-    <button id="copy-button" type="button">出典とメモをコピー</button>
-    <span id="copy-status" class="small"></span>
+    <button id="copy-button" type="button" data-copy="1">出典とメモをコピー</button>
+    <span class="copy-status small" aria-live="polite"></span>
     <details>
       <summary>コピーされる内容を見る</summary>
       <pre id="copy-preview"></pre>
     </details>
   </section>
 
-  <section class="wide-box">
-    <h2>そのほかの資料（リンクのみ）</h2>
+  <details class="wide-box">
+    <summary><h2>そのほかの資料（リンクのみ）</h2></summary>
     <ul id="external-links"></ul>
-  </section>
+  </details>
 
   <footer>
     <p>出典：地理院タイル（国土地理院） ／ 今昔マップ on the web（谷謙二） ／ 地図は <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> で表示しています。詳しい出典とライセンスは <a href="readme.html">README</a> に記録しています。</p>
@@ -112,6 +173,8 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- 循環段彩図（国土地理院 DEM5A から、ブラウザの中で描く） -->
   <script src="dem-cyclic.js"></script>
+  <!-- IIIF絵図の重ね合わせ（試験機能。lowland.js から呼ばれる） -->
+  <script src="iiif-overlay.js"></script>
   <script src="lowland.js"></script>
 </body>
 </html>

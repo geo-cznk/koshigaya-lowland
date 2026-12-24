@@ -82,6 +82,7 @@ function setLayer(side, id) {
   updateLegend(side, def);
   updateZoomStatus(side);
   renderInfo(side);
+  renderRasterOrigin();
   renderVector(); // 背景ラスタとの関係の表示が変わる
   if (state.villages) renderSegment(); // 読み取り欄は、いま表示中の資料ごとに出す
   renderPointMemo();                   // 地点メモは、いま比較している資料の組み合わせの記録に切り替える
@@ -119,6 +120,7 @@ function zoomMessage(def, z) {
 function updateZoomStatus(side) {
   const def = state.layerById[state.current[side]];
   document.getElementById('zoom-' + side).textContent = zoomMessage(def, maps[side].getZoom());
+  renderCompare();
 }
 
 // ===== 2. 左右の同期（移動・ズーム） =====
@@ -200,28 +202,48 @@ function demHtml(def) {
     ${row('合成方法', d.method)}</dl>`;
 }
 
+// 折りたたみ（details）の開閉状態。資料や地点を替えて画面を描き直しても、開閉を保つ
+const foldState = {};
+function fold(key, title, body, defaultOpen) {
+  const open = key in foldState ? foldState[key] : defaultOpen;
+  return `<details data-fold="${esc(key)}"${open ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+}
+function bindFolds(box) {
+  box.querySelectorAll('details[data-fold]').forEach((d) => {
+    d.addEventListener('toggle', () => { foldState[d.dataset.fold] = d.open; });
+  });
+}
+const TYPE_LABELS = { base: '現在の地図', map: '旧版地形図', photo: '空中写真', landform: '地形分類図（ラスタ画像）', dem: '標高の表現' };
+
 function renderInfo(side) {
   const def = state.layerById[state.current[side]];
   if (!def) return;
   const box = document.getElementById('info-' + side);
-  const checks = (def.toCheck || []).map((t) => `<li>${esc(t)}</li>`).join('');
+  const checkList = def.toCheck || [];
+  const checks = checkList.map((t) => `<li>${esc(t)}</li>`).join('');
+  // 見出しのすぐ下に、発表で使う要点だけを出す。詳しい情報は、下の折りたたみに入れる
+  const rasterNote = def.type === 'landform'
+    ? `<p class="small">この背景は<b>ラスタ画像</b>（原典：${esc(def.originType)}）です。クリック地点の地形分類は、別の情報源（ベクトルタイル）から調べて、上の「クリック地点の地形分類」に出しています。</p>` : '';
   box.innerHTML = `
     <h3>${side === 'left' ? '左' : '右'}：${esc(def.name)}</h3>
     ${def.warning ? `<p class="warn">${esc(def.warning)}</p>` : ''}
-    <h4><span class="tag doc">資料の記載</span>レイヤー全体</h4>
-    <dl>
-      ${def.noAge ? '' : `<dt>年代（幅）</dt><dd>${esc(def.period)}</dd>
-      <dt>年代の意味</dt><dd>${esc(def.periodNote)}</dd>`}
+    <dl class="key">
+      ${def.noAge ? '' : `<dt>年代（幅）</dt><dd>${esc(def.period)}</dd>`}
+      ${def.originType ? `<dt>原典</dt><dd>${esc(def.originType)}</dd>` : ''}
       <dt>配信元</dt><dd>${esc(def.provider)}</dd>
-      <dt>タイルURL</dt><dd>${esc(def.url)}</dd>
       <dt>元のタイル</dt><dd>拡大率 ${def.minZoom}–${def.maxNativeZoom}</dd>
     </dl>
-    ${sheetHtml(def)}
-    ${demHtml(def)}
-    ${recordHtml(def)}
+    ${rasterNote}
     <h4>原典・凡例・確認先</h4>
-    <ul>${(def.links || []).map((l) => `<li>${link(l)}</li>`).join('')}</ul>
-    ${checks ? `<h4 class="unchecked">個別に確認が必要な情報（この画面では未確認）</h4><ul>${checks}</ul>` : ''}`;
+    <ul class="key-list">${(def.links || []).map((l) => `<li>${link(l)}</li>`).join('')}</ul>
+    ${def.sheetInfo ? fold(side + ':sheet', 'この地点の図幅（参考書誌）', sheetHtml(def), true) : ''}
+    ${fold(side + ':detail', '年代の意味・タイルURL', `<dl>
+      ${def.noAge ? '' : `<dt>年代の意味</dt><dd>${esc(def.periodNote)}</dd>`}
+      <dt>タイルURL</dt><dd>${esc(def.url)}</dd></dl>`, false)}
+    ${def.demInfo ? fold(side + ':dem', '標高データの情報', demHtml(def), false) : ''}
+    ${def.type === 'photo' ? fold(side + ':record', '個別の写真の記録（特定できたときだけ記入）', recordHtml(def), false) : ''}
+    ${checks ? fold(side + ':check', `<span class="badge-unchecked">未確認</span> 個別に確認が必要な情報（${checkList.length}件。この画面では未確認）`, `<ul>${checks}</ul>`, false) : ''}`;
+  bindFolds(box);
   box.querySelectorAll('input[data-record]').forEach((input) => {
     input.addEventListener('input', () => {
       const id = input.dataset.record;
@@ -229,6 +251,46 @@ function renderInfo(side) {
       updatePreview();
     });
   });
+  renderCompare();
+}
+
+// 左右の資料の比較表。違う項目は黄色で示す
+function renderCompare() {
+  const box = document.getElementById('compare-table');
+  const defs = sides.map((s) => state.layerById[state.current[s]]);
+  if (!box || defs.some((d) => !d)) return;
+  const linkList = (d) => (d.links || []).map(link).join('<br>') || '—';
+  const rows = [
+    ['資料名', (d) => esc(layerLabel(d))],
+    ['種類', (d) => esc(TYPE_LABELS[d.type] || d.type)],
+    ['年代（幅）', (d) => esc(d.noAge ? '（年代の表示なし）' : d.period)],
+    ['原典', (d) => esc(d.originType || '—')],
+    ['配信元', (d) => esc(d.provider)],
+    ['元のタイル', (d) => `拡大率 ${d.minZoom}–${d.maxNativeZoom}`],
+    ['いまの表示', (d, i) => esc(zoomMessage(d, maps[sides[i]].getZoom()) || '元のタイルで表示（範囲内）'), true],
+    ['原典・凡例', linkList, true],
+  ];
+  const cells = (fn, skipDiff) => {
+    const html = defs.map((d, i) => fn(d, i));
+    const diff = !skipDiff && html[0] !== html[1];
+    return html.map((h) => `<td${diff ? ' class="diff"' : ''}>${h}</td>`).join('');
+  };
+  box.innerHTML = `<table class="compare"><thead><tr><th></th><th>左</th><th>右</th></tr></thead><tbody>
+    ${rows.map(([label, fn, skip]) => `<tr><th>${label}</th>${cells(fn, skip)}</tr>`).join('')}
+    </tbody></table><p class="small">黄色の欄は、左右で内容が違う項目です。</p>`;
+}
+
+// 左右の背景が地形分類図のとき、その画像の原典を示す（ベクトルタイルとは別の情報源）
+function renderRasterOrigin() {
+  const box = document.getElementById('raster-origin');
+  if (!box) return;
+  box.innerHTML = sides.map((side) => {
+    const def = state.layerById[state.current[side]];
+    const name = side === 'left' ? '左' : '右';
+    return def.type === 'landform'
+      ? `<div><b>${name}の背景（ラスタ画像）</b>の原典：${esc(def.originType)}</div>`
+      : `<div><b>${name}の背景</b>は地形分類図の画像ではありません（${esc(layerLabel(def))}）</div>`;
+  }).join('');
 }
 
 // ===== 5. 地形分類のベクトルタイル（クリック地点の属性コード） =====
@@ -295,7 +357,8 @@ async function fetchLandform(lat, lng) {
   updatePreview();
 }
 
-// 背景のラスタの原典と、ベクトルの原典を比べた説明文
+// 背景のラスタの原典と、ベクトルの原典を比べた説明。{ text, same } のリストを返す
+// 原典の種類が同じでも、背景の画像とベクトルタイルは別々に配信されるデータなので、そのことを書き添える
 function rasterRelation() {
   const lines = [];
   sides.forEach((side) => {
@@ -305,8 +368,8 @@ function rasterRelation() {
     if (!state.vector.items.length) return;
     const same = state.vector.items.every((i) => i.originType === def.originType);
     lines.push(same
-      ? `${sideName}の背景（${def.originType}）とベクトルの原典は同じです。`
-      : `${sideName}の背景の原典は「${def.originType}」ですが、ベクトルのこの地点の原典は「${[...new Set(state.vector.items.map((i) => i.originType))].join('・')}」です。別の原典の情報として読んでください。`);
+      ? { same: true, text: `${sideName}の背景（${def.originType}）とベクトルの原典の種類は同じです。ただし、背景の画像（ラスタ）とベクトルタイルは別々に配信されたデータで、整備版・時期まで同じとは限りません。` }
+      : { same: false, text: `${sideName}の背景の原典は「${def.originType}」ですが、ベクトルのこの地点の原典は「${[...new Set(state.vector.items.map((i) => i.originType))].join('・')}」です。別の原典の情報として読んでください。` });
   });
   return lines;
 }
@@ -325,13 +388,13 @@ function renderVector() {
     box.innerHTML = `<p class="warn">この地点を含む面が、このタイルにありません。</p><p class="small">取得元：${esc(v.url)}</p>`;
     return;
   }
-  const rows = v.items.map((i) => `<tr><td>${esc(i.code)}</td><td>${esc(i.integrated)}</td><td>${esc(i.originType)}</td>
+  const rows = v.items.map((i) => `<tr class="origin-${String(i.code).length}"><td>${esc(i.code)}</td><td>${esc(i.integrated)}</td><td>${esc(i.originType)}</td>
     <td>${esc(i.original)}${i.unsure ? ' <span class="warn">（対応表の読み取りに要確認）</span>' : ''}</td></tr>`).join('');
-  const rel = rasterRelation().map((l) => `<p class="small">${esc(l)}</p>`).join('');
+  const rel = rasterRelation().map((l) => `<p class="relation${l.same ? ' same' : ''}">${esc(l.text)}</p>`).join('');
   box.innerHTML = `
+    ${rel}
     <table class="vec"><tr><th>属性コード</th><th>統合凡例</th><th>原典の種類</th><th>原典での分類名</th></tr>${rows}</table>
     <p class="small"><span class="tag doc">ベクトルタイルから</span>面が重なる場合は、すべて表示しています。原典の種類は、コードの桁数（5桁＝土地条件図、7桁＝治水地形分類図）による対応表の読み取りです。取得元：${esc(v.url)}</p>
-    ${rel}
     <p class="small">例：統合凡例が「旧河道」でも、原典の分類名が「旧河道（明瞭）」か「（不明瞭）」かで意味が違います。<a href="https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html" target="_blank" rel="noopener">凡例対応表</a>で確認してください。</p>`;
 }
 
@@ -486,7 +549,7 @@ function vectorText() {
   if (v.status !== 'ok') return '■ 地形分類（ベクトルタイル）\n取得できていない、または地点が未選択\n';
   if (!v.items.length) return `■ 地形分類（ベクトルタイル）\nこの地点を含む面なし（取得元：${v.url}）\n`;
   const rows = v.items.map((i) => `  - コード${i.code}／統合凡例：${i.integrated}／原典：${i.originType}／原典での分類名：${i.original}${i.unsure ? '（対応表の読み取りに要確認）' : ''}`).join('\n');
-  return `■ 地形分類（ベクトルタイルから。背景のラスタとは別の情報源）\n${rows}\n取得元：${v.url}\n凡例対応表：https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html\n${rasterRelation().join('\n')}\n`;
+  return `■ 地形分類（ベクトルタイルから。背景のラスタとは別の情報源）\n${rows}\n取得元：${v.url}\n凡例対応表：https://www.gsi.go.jp/bousaichiri/bousaichiri41017.html\n${rasterRelation().map((l) => l.text).join('\n')}\n`;
 }
 
 // 選択地点のメモ（集落と微地形）：観察した座標と、観察に使った資料を、記録ごとに付ける
@@ -531,6 +594,7 @@ function buildCopyText() {
     + `━━ 資料に記載されていること ━━\n`
     + sideText('left') + '\n' + sideText('right') + '\n' + vectorText() + '\n'
     + (state.villages ? segmentCopyText() + '\n' : '')
+    + (typeof iiifCopyText === 'function' ? iiifCopyText() + '\n' : '')
     + `━━ 利用者が地図を見て読み取ったこと（自分の判断） ━━\n`
     + pointMemoText() + '\n'
     + (state.villages ? segmentMemoText() + '\n' : '')
@@ -544,17 +608,20 @@ function updatePreview() {
   saveNotes();
 }
 
+// コピーの結果は、ボタンのそばの表示（.copy-status）すべてに出す（ボタンは上と下の2か所）
+function setCopyStatus(text) {
+  document.querySelectorAll('.copy-status').forEach((el) => { el.textContent = text; });
+}
 async function copySource() {
-  const status = document.getElementById('copy-status');
-  if (!state.point) { status.textContent = '先に地図をクリックして、地点を選んでください。'; return; }
+  if (!state.point) { setCopyStatus('先に地図をクリックして、地点を選んでください。'); return; }
   const text = buildCopyText();
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = 'コピーしました。メモ帳などに貼り付けて確認してください。';
+    setCopyStatus('コピーしました。メモ帳などに貼り付けて確認してください。');
   } catch (err) {
     // クリップボードが使えない環境では、内容を開いて手でコピーしてもらう
-    document.querySelector('#notes-box details').open = true;
-    status.textContent = '自動コピーできませんでした。下の内容を選んでコピーしてください。';
+    document.querySelector('#copy-box details').open = true;
+    setCopyStatus('自動コピーできませんでした。ページ下の「コピーされる内容を見る」を選んでコピーしてください。');
   }
 }
 
@@ -823,6 +890,7 @@ async function start() {
     select.addEventListener('change', () => setLayer(side, select.value));
   });
   setupSync();
+  if (typeof initIiifOverlay === 'function') await initIiifOverlay(); // 絵図の重ね合わせ（試験機能）
 
   // 旧村境（抽出済みの GeoJSON）。読めなくても、ほかの機能は使えるようにしておく
   try {
@@ -867,7 +935,7 @@ async function start() {
   document.getElementById('note-position').addEventListener('change', savePointFields);
   document.getElementById('note-text').addEventListener('input', savePointFields);
   renderPointMemo();
-  document.getElementById('copy-button').addEventListener('click', copySource);
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', copySource));
   updatePreview();
 }
 
