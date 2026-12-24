@@ -21,7 +21,7 @@
 1. このフォルダでサーバーを起動する（Mac は `python3 server.py`、Windows は `python server.py`）。
 2. ブラウザで `http://localhost:3000/` を開く。自動で `lowland.html` に移動する。`http://localhost:3000/lowland.html` でも開ける。
 
-このREADMEは、ページ下部のリンク（`readme.html`）から、ブラウザ上で読めます（`README.md` を直接開くとダウンロードされることがあるため）。ローカルのサーバーでも GitHub Pages でも、同じ相対リンクで動きます。
+このREADMEは、ページ下部のリンク（`readme.html`）から、ブラウザ上で読めます（`README.md` を直接開くとダウンロードされることがあるため）。ローカルのサーバーでも GitHub Pages でも、同じ相対リンクで動きます。`readme.html` は、見出し・表・箇条書き・リンクなどを整え、目次を付けた、外部のCDNに頼らない静的なHTMLです。`README.md` を直したら、このフォルダで `python3 -I tools/build_readme.py` を実行して、`readme.html` を作り直してください（`python3 -I tools/build_readme.py --check` で、`readme.html` が古くなっていないか調べられます）。
 
 ### 操作
 
@@ -46,10 +46,11 @@
 | `lowland.html`、`lowland.css`、`lowland.js` | 越谷のWebGIS本体 |
 | `dem-cyclic.js` | 循環段彩図の描画（国土地理院 DEM5A から） |
 | `iiif-overlay.js` | IIIF絵図の重ね合わせ（試験機能） |
-| `readme.html` | この README をブラウザで読むためのページ |
+| `readme.html` | この README をブラウザで読むためのページ（README.md から自動で生成した静的なHTML。直接は編集しない） |
 | `data/layers.json`、`data/segments.json`、`data/landform_codes.json`、`data/villages_koshigaya.geojson` | 資料の一覧と出典、見比べる区間の候補、地形分類のコード表、旧村境の線 |
 | `data/iiif_presets.json` | IIIF絵図の読み込みボタンに入れる資料の情報（画像ファイルは含まない） |
 | `tools/extract_villages.py`、`tools/mvt.py` | 旧村境の線を取り出すスクリプト |
+| `tools/build_readme.py` | README.md から readme.html を作るスクリプト（追加ライブラリなしの Python だけで動く） |
 | `server.py` | 授業用のサーバー（書き換えない） |
 
 ### 授業発表向けに追加した機能（2026年12月）
