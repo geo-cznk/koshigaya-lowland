@@ -7,11 +7,14 @@ const state = {
   codes: null,         // landform_codes.json の中身
   layerById: {},       // id → 資料の定義
   current: { left: null, right: null }, // 左右で選んでいる資料の id
+  base: { left: 'none', right: 'none' },  // 左右のベースマップ（'std'＝標準地図、'pale'＝淡色地図、'none'＝なし）
+  opacity: { left: 100, right: 100 },     // 左右の資料の不透明度（%）。ベースマップ・村境・絵図とは別の設定
   point: null,         // 選んだ地点 { lat, lng }
   vector: { status: 'none', items: [], url: '', message: '' }, // 地形分類ベクトルの結果
   records: {},         // 利用者が書いた個別写真の記録（資料 id ごと）
   villages: null,      // 旧村境の GeoJSON（data/villages_koshigaya.geojson）
-  villageVisible: true,
+  villageVisible: false, // 村境は、最初は非表示（チェック、または候補の選択で表示する）
+  villagesLoading: null, // 村境データを読み込み中の Promise（読み込みは、初めて必要になったときに1回だけ）
   transparency: 20,    // 村境の透過率（%）
   segmentId: null,     // 選んだ村境の区間 id（背景を替えても保つ）
   reads: {},           // 利用者の読み取り：reads[区間id][資料id] = { overlap, lineType, legend, text }
@@ -27,7 +30,9 @@ const highlightLayers = {}; // 左右の、選んだ区間の強調表示
 
 const sides = ['left', 'right'];
 const maps = {};        // 左右の Leaflet 地図
-const tileLayers = {};  // 左右で今表示しているタイルレイヤー（背景の下敷きを含む）
+const resourceLayers = {}; // 左右で今表示している資料のタイルレイヤー
+const baseLayers = {};     // 左右で今表示しているベースマップのタイルレイヤー
+const tileNotice = { left: '', right: '' }; // 配信元の停止が疑われるときの知らせ
 const markers = {};     // 左右の選択地点マーカー
 let syncing = false;    // 左右の同期中は true（無限ループを防ぐ）
 let vectorToken = 0;    // 古い問い合わせの結果を捨てるための番号
@@ -45,40 +50,63 @@ function layerLabel(def) {
 const link = (l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`;
 
 // ===== 1. 地図を作る =====
+// 重なりの順（下から）：ベースマップ(210) → 資料(220) → 絵図(300) → 村境の線(400) → 地点の目印(600)
 function createMap(side) {
   const s = state.config.start;
   const map = L.map('map-' + side, { minZoom: 8, maxZoom: 18 }).setView([s.lat, s.lng], s.zoom);
+  map.createPane('basemap').style.zIndex = 210;
+  map.createPane('resource').style.zIndex = 220;
   maps[side] = map;
-  tileLayers[side] = [];
   map.on('zoomend', () => updateZoomStatus(side));
   map.on('click', (e) => selectPoint(e.latlng.lat, e.latlng.lng));
 }
 
-// 背景を切り替える。下敷き（underlay）が指定されている資料は、下に現在の地図を敷く
-function setLayer(side, id) {
-  const def = state.layerById[id];
-  tileLayers[side].forEach((t) => maps[side].removeLayer(t));
-  tileLayers[side] = [];
-
-  const make = (d, opacity) => d.renderer === 'cyclic' ? createCyclicDemLayer(d) : L.tileLayer(d.url, {
+// タイルレイヤーを作る（資料・ベースマップ共通）。pane で、重なる順を決める
+function makeTileLayer(d, pane, opacity) {
+  const layer = d.renderer === 'cyclic' ? createCyclicDemLayer(d) : L.tileLayer(d.url, {
     tms: !!d.tms,                 // 今昔マップは y が南から数える方式（TMS）
     minZoom: d.minZoom,           // これより遠い拡大率では表示しない
     maxZoom: 18,
     maxNativeZoom: d.maxNativeZoom, // 元のタイルがあるのはここまで。それ以上は拡大して表示
-    opacity: opacity ?? 1,
     attribution: d.attribution,
+    // 配信元の負荷を抑える資料：動かし終わってから読み込み、画面の外のタイルは先読みしない
+    ...(d.lightLoad ? { updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1 } : {}),
   });
+  layer.options.pane = pane;
+  layer.setOpacity(opacity);
+  return layer;
+}
 
-  if (def.underlay) {
-    const under = make(state.layerById[def.underlay]);
-    under.addTo(maps[side]);
-    tileLayers[side].push(under);
-  }
-  const main = make(def, def.opacity);
-  main.addTo(maps[side]);
-  tileLayers[side].push(main);
+// 配信元が止まっていないかを見張る：タイルが1枚も取れないまま、取得の失敗が続いたら知らせる
+function watchTileErrors(side, layer, def) {
+  let ok = 0, ng = 0;
+  layer.on('tileload', () => { ok++; if (tileNotice[side]) { tileNotice[side] = ''; updateZoomStatus(side); } });
+  layer.on('tileerror', () => {
+    ng++;
+    if (ok === 0 && ng >= 6 && !tileNotice[side]) {
+      tileNotice[side] = `「${def.name}」のタイルを取得できません。配信元が停止している、または通信できない可能性があります（配信元は予告なく停止することがあると案内しています）。配信仕様や利用条件のリンクで確認してください。`;
+      updateZoomStatus(side);
+    }
+  });
+}
+
+// 資料を切り替える（ベースマップ・不透明度・村境・絵図には触れない）
+function setLayer(side, id) {
+  const def = state.layerById[id];
+  if (resourceLayers[side]) maps[side].removeLayer(resourceLayers[side]);
+  tileNotice[side] = '';
 
   state.current[side] = id;
+  // 地形分類図は、標準地図に重ねて使う前提の資料。ベースマップが「なし」のときだけ、標準地図を選ぶ（二重には重ねない）
+  if (def.suggestBase && state.base[side] === 'none') setBase(side, def.suggestBase, true);
+  state.opacity[side] = def.defaultOpacity ?? 100;
+  syncLayerControls(side);
+
+  const main = makeTileLayer(def, 'resource', state.opacity[side] / 100);
+  if (def.watchTileErrors) watchTileErrors(side, main, def);
+  main.addTo(maps[side]);
+  resourceLayers[side] = main;
+
   updateLegend(side, def);
   updateZoomStatus(side);
   renderInfo(side);
@@ -87,6 +115,36 @@ function setLayer(side, id) {
   if (state.villages) renderSegment(); // 読み取り欄は、いま表示中の資料ごとに出す
   renderPointMemo();                   // 地点メモは、いま比較している資料の組み合わせの記録に切り替える
   updatePreview();
+}
+
+// ベースマップを切り替える（資料・不透明度には触れない）
+function setBase(side, baseId, quiet) {
+  if (baseLayers[side]) { maps[side].removeLayer(baseLayers[side]); baseLayers[side] = null; }
+  state.base[side] = baseId;
+  if (baseId !== 'none') {
+    const layer = makeTileLayer(state.layerById[baseId], 'basemap', 1);
+    layer.addTo(maps[side]);
+    baseLayers[side] = layer;
+  }
+  syncLayerControls(side);
+  if (!quiet) { renderCompare(); updatePreview(); }
+}
+
+function setOpacity(side, pct) {
+  state.opacity[side] = pct;
+  if (resourceLayers[side]) resourceLayers[side].setOpacity(pct / 100);
+  syncLayerControls(side);
+  renderCompare();
+  updatePreview();
+}
+
+// 操作欄の表示を、状態に合わせる
+function syncLayerControls(side) {
+  const set = (id, fn) => { const el = document.getElementById(id + '-' + side); if (el) fn(el); };
+  set('select', (el) => { el.value = state.current[side]; });
+  set('base', (el) => { el.value = state.base[side]; });
+  set('opacity', (el) => { el.value = state.opacity[side]; });
+  set('opacity-label', (el) => { el.textContent = state.opacity[side] + '%'; });
 }
 
 // 循環段彩図を選んだ側の地図の右上に、1周期分の色の並びの凡例を出す（それ以外の資料では外す）
@@ -119,7 +177,7 @@ function zoomMessage(def, z) {
 }
 function updateZoomStatus(side) {
   const def = state.layerById[state.current[side]];
-  document.getElementById('zoom-' + side).textContent = zoomMessage(def, maps[side].getZoom());
+  document.getElementById('zoom-' + side).textContent = [zoomMessage(def, maps[side].getZoom()), tileNotice[side]].filter(Boolean).join(' ');
   renderCompare();
 }
 
@@ -213,6 +271,7 @@ function bindFolds(box) {
     d.addEventListener('toggle', () => { foldState[d.dataset.fold] = d.open; });
   });
 }
+const baseName = (side) => (state.base[side] === 'none' ? 'なし' : state.layerById[state.base[side]].name);
 const TYPE_LABELS = { base: '現在の地図', map: '旧版地形図', photo: '空中写真', landform: '地形分類図（ラスタ画像）', dem: '標高の表現' };
 
 function renderInfo(side) {
@@ -267,6 +326,8 @@ function renderCompare() {
     ['原典', (d) => esc(d.originType || '—')],
     ['配信元', (d) => esc(d.provider)],
     ['元のタイル', (d) => `拡大率 ${d.minZoom}–${d.maxNativeZoom}`],
+    ['資料の不透明度', (d, i) => `${state.opacity[sides[i]]}%`],
+    ['ベースマップ', (d, i) => esc(baseName(sides[i]))],
     ['いまの表示', (d, i) => esc(zoomMessage(d, maps[sides[i]].getZoom()) || '元のタイルで表示（範囲内）'), true],
     ['原典・凡例', linkList, true],
   ];
@@ -533,6 +594,8 @@ function sideText(side) {
   const checks = (def.toCheck || []).map((t) => `  - ${t}`).join('\n');
   return `■ ${side === 'left' ? '左' : '右'}の画面\n`
     + `資料名：${def.name}\n`
+    + `資料の不透明度：${state.opacity[side]}％\n`
+    + `ベースマップ：${baseName(side)}${state.base[side] === 'none' ? '' : '（地理院タイル。' + state.layerById[state.base[side]].url + '）'}\n`
     + (def.noAge ? '' : `レイヤー全体の年代幅：${def.period}\n年代の意味：${def.periodNote}\n`)
     + sheetText(def)
     + recordText(def)
@@ -585,6 +648,17 @@ function segmentMemoText() {
   return `■ 選択区間のメモ｜村境と川・旧河道\n対象区間：${segmentSummary(f)}\n` + segmentReadText();
 }
 
+// 出典表記の一覧。いつもの2つに、いま使っている資料の出典を足す
+function creditList() {
+  const used = sides.map((s) => state.current[s]);
+  const list = ['地理院タイル（国土地理院）', '今昔マップ on the web（谷謙二）'];
+  if (used.includes('rapid')) list.push('農研機構 農研機構農業環境研究部門 歴史的農業環境閲覧システム（迅速測図）');
+  if (state.villageVisible || state.segmentId) {
+    list.push('『幕末期近世村領域データセット』（CODH作成）「幕末期近世村領域データ」（本田謙一氏）を加工。越谷周辺の村境の抽出・加工：細井星也。CC BY-SA 4.0');
+  }
+  return list;
+}
+
 function buildCopyText() {
   const p = state.point;
   const today = new Date().toISOString().slice(0, 10);
@@ -599,7 +673,7 @@ function buildCopyText() {
     + pointMemoText() + '\n'
     + (state.villages ? segmentMemoText() + '\n' : '')
     + `注意：地図の年代は、集落や地形が描かれた時点を示します。集落・地形・村境の成立年ではありません。\n`
-    + `出典表記：地理院タイル（国土地理院）／今昔マップ on the web（谷謙二）\n`;
+    + `出典表記：${creditList().join('／')}\n`;
 }
 
 function updatePreview() {
@@ -643,7 +717,7 @@ function lineStyle() {
 function createVillageLayers(side) {
   villageLayers[side] = L.geoJSON(state.villages, {
     style: lineStyle,
-    attribution: '幕末期近世村領域データセット（CODH作成）「幕末期近世村領域データ」（本田謙一氏）を加工 CC BY-SA 4.0',
+    attribution: '幕末期近世村領域データセット（CODH作成）「幕末期近世村領域データ」（本田謙一氏）を加工。越谷周辺の村境の抽出・加工：細井星也。CC BY-SA 4.0',
     onEachFeature: (feature, layer) => {
       layer.bindTooltip(feature.properties.names.join(' ｜ '), { sticky: true });
       layer.on('click', (e) => {
@@ -656,6 +730,11 @@ function createVillageLayers(side) {
 
 // 表示・非表示、透過率、選んだ区間の強調を、左右の地図に反映する
 function applyVillageState() {
+  const notice = document.getElementById('village-notice');
+  if (!villageLayers.left) { // 村境のデータは、まだ読み込んでいない（最初に表示するときに読み込む）
+    notice.textContent = state.villagesLoading ? '村境のデータを読み込んでいます…' : '村境は非表示です。上のチェック、または下の候補の選択で表示します。';
+    return;
+  }
   sides.forEach((side) => {
     if (highlightLayers[side]) { maps[side].removeLayer(highlightLayers[side]); highlightLayers[side] = null; }
     if (!state.villageVisible || state.hold) {
@@ -674,9 +753,44 @@ function applyVillageState() {
       ]).addTo(maps[side]);
     }
   });
-  document.getElementById('village-notice').textContent =
+  // 表示中の注意書きは、すぐ下の「出典・注意」に書いてあるので、ここでは状態だけを知らせる
+  notice.textContent =
     state.hold ? '一時的に線を隠しています（ボタンを離すと戻ります。選んだ区間は保たれています）。'
-      : state.villageVisible ? '表示中：' + VILLAGE_NOTICE : '村境は非表示です（選んだ区間は保たれています）。';
+      : state.villageVisible ? '推定村境を表示中です。' : '村境は非表示です（選んだ区間は保たれています）。';
+}
+
+// 村境のデータ（約0.6 MB）は、初めて表示するときに読み込む（ページの表示を軽くするため）
+function ensureVillages() {
+  if (state.villages) return Promise.resolve(true);
+  if (!state.villagesLoading) {
+    state.villagesLoading = fetch('data/villages_koshigaya.geojson')
+      .then((res) => {
+        if (!res.ok) throw new Error('取得に失敗しました（' + res.status + '）');
+        return res.json();
+      })
+      .then((data) => {
+        state.villages = data;
+        sides.forEach(createVillageLayers);
+        return true;
+      })
+      .catch((err) => {
+        console.error(err);
+        state.villagesLoading = null;
+        document.getElementById('village-notice').textContent = '旧村境のデータを読み込めませんでした：' + err.message;
+        return false;
+      });
+    applyVillageState();
+  }
+  return state.villagesLoading;
+}
+
+// 村境を表示する（必要なら、データを読み込んでから）。チェックボックスも合わせる
+async function showVillages() {
+  state.villageVisible = true;
+  document.getElementById('village-visible').checked = true;
+  if (!(await ensureVillages())) { state.villageVisible = false; document.getElementById('village-visible').checked = false; return false; }
+  applyVillageState();
+  return true;
 }
 
 function selectSegment(id) {
@@ -701,7 +815,8 @@ function renderPicks() {
   });
 }
 
-function selectPick(p) {
+async function selectPick(p) {
+  if (!(await showVillages())) return; // 候補を選ぶと、村境を自動で表示する
   maps.left.setView([p.view.lat, p.view.lng], p.view.zoom, { animate: false }); // 右は同期で付いてくる
   selectSegment(p.segmentId);
   // 区間の中ほどの点を、選択地点にする（出典コピーに地点が入る）
@@ -881,49 +996,49 @@ async function start() {
     return;
   }
 
-  // 背景の選択肢を作る（下敷き専用の「標準地図」も選べる）
+  // 資料とベースマップの選択肢を作る。資料は、標準地図を含む全部。ベースマップは、標準地図・淡色地図・なし
   sides.forEach((side) => {
     const select = document.getElementById('select-' + side);
-    select.innerHTML = state.config.layers.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+    select.innerHTML = state.config.layers.filter((l) => l.id !== 'pale').map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+    const baseSelect = document.getElementById('base-' + side);
+    baseSelect.innerHTML = state.config.layers.filter((l) => l.type === 'base').map((l) => `<option value="${esc(l.id)}">${esc(l.name.replace('（現在）', ''))}</option>`).join('')
+      + '<option value="none">なし</option>';
     createMap(side);
     select.value = state.config.start[side];
     select.addEventListener('change', () => setLayer(side, select.value));
+    baseSelect.addEventListener('change', () => setBase(side, baseSelect.value));
+    document.getElementById('opacity-' + side).addEventListener('input', (e) => setOpacity(side, Number(e.target.value)));
   });
   setupSync();
   if (typeof initIiifOverlay === 'function') await initIiifOverlay(); // 絵図の重ね合わせ（試験機能）
 
-  // 旧村境（抽出済みの GeoJSON）。読めなくても、ほかの機能は使えるようにしておく
-  try {
-    const res = await fetch('data/villages_koshigaya.geojson');
-    if (!res.ok) throw new Error('取得に失敗しました（' + res.status + '）');
-    state.villages = await res.json();
-    sides.forEach(createVillageLayers);
+  // 旧村境：データは、初めて表示するときに読み込む。操作欄は、いまのうちに用意する
+  // 最初は非表示。ブラウザが再読み込み時にチェックを復元しても、ここで外す
+  document.getElementById('village-visible').checked = false;
+  state.villageVisible = false;
+  applyVillageState();
+  document.getElementById('village-visible').addEventListener('change', async (e) => {
+    state.villageVisible = e.target.checked;
+    if (state.villageVisible) await showVillages();
+    else applyVillageState();
+  });
+  document.getElementById('village-transparency').addEventListener('input', (e) => {
+    state.transparency = Number(e.target.value);
+    document.getElementById('village-transparency-label').textContent = state.transparency + '%';
     applyVillageState();
-    document.getElementById('village-visible').addEventListener('change', (e) => {
-      state.villageVisible = e.target.checked;
-      applyVillageState();
-    });
-    document.getElementById('village-transparency').addEventListener('input', (e) => {
-      state.transparency = Number(e.target.value);
-      document.getElementById('village-transparency-label').textContent = state.transparency + '%';
-      applyVillageState();
-    });
-    document.getElementById('village-clear').addEventListener('click', () => selectSegment(null));
-    // 押している間だけ線を隠す（選んだ区間は保つ）
-    const hold = document.getElementById('village-hold');
-    const setHold = (v) => { if (state.hold !== v) { state.hold = v; applyVillageState(); } };
-    hold.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => hold.addEventListener(t, () => setHold(false)));
-    window.addEventListener('blur', () => setHold(false));
-    // 見比べやすい区間の候補（なくても、ほかの機能は使える）
-    try {
-      state.picks = (await (await fetch('data/segments.json')).json()).picks;
-      renderPicks();
-    } catch (err) { console.error(err); }
-  } catch (err) {
-    console.error(err);
-    document.getElementById('village-notice').textContent = '旧村境のデータを読み込めませんでした：' + err.message;
-  }
+  });
+  document.getElementById('village-clear').addEventListener('click', () => selectSegment(null));
+  // 押している間だけ線を隠す（選んだ区間は保つ）
+  const hold = document.getElementById('village-hold');
+  const setHold = (v) => { if (state.hold !== v) { state.hold = v; applyVillageState(); } };
+  hold.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => hold.addEventListener(t, () => setHold(false)));
+  window.addEventListener('blur', () => setHold(false));
+  // 見比べやすい区間の候補（なくても、ほかの機能は使える）
+  try {
+    state.picks = (await (await fetch('data/segments.json')).json()).picks;
+    renderPicks();
+  } catch (err) { console.error(err); }
 
   loadNotes();
   // 左右の初期の資料を先に決めておく（左を設定する途中で、右の資料の情報も使うため）

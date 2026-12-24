@@ -1,5 +1,5 @@
 {
-  "_説明": "左右の地図で選べる資料の一覧。URL・年代・出典・原典リンクはここに集めて、コード（lowland.js）とは分けている。type: map=旧版地形図 / photo=空中写真 / landform=地形分類 / dem=標高の表現 / base=現在の地図。minZoom/maxNativeZoom は『元のタイルがある拡大率』。",
+  "_説明": "左右の地図で選べる資料の一覧。type=base の「標準地図」「淡色地図」は、ベースマップ（資料の下に敷く現在の地図）として使う。標準地図は資料としても選べる。suggestBase は、その資料を選んだときに、ベースマップが「なし」なら自動で選ぶベースマップ。defaultOpacity は、資料の最初の不透明度（%、省略時は100）。lightLoad は、配信元の負荷を抑えるための設定。URL・年代・出典・原典リンクはここに集めて、コード（lowland.js）とは分けている。type: map=旧版地形図 / photo=空中写真 / landform=地形分類 / dem=標高の表現 / base=現在の地図。minZoom/maxNativeZoom は『元のタイルがある拡大率』。",
   "start": { "lat": 35.89, "lng": 139.79, "zoom": 14, "left": "kanto00", "right": "ort_old10" },
   "layers": [
     {
@@ -12,6 +12,19 @@
       "periodNote": "現在の地図（道・川・地名など、比較の手がかり）",
       "provider": "国土地理院（地理院タイル）",
       "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）",
+      "links": [{ "label": "地理院タイル一覧（利用規約へのリンクあり）", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
+      "toCheck": []
+    },
+    {
+      "id": "pale",
+      "name": "淡色地図（現在）",
+      "type": "base",
+      "url": "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
+      "minZoom": 5, "maxNativeZoom": 18,
+      "period": "現在",
+      "periodNote": "現在の地図（標準地図より色が淡く、重ねた資料を見やすくした地図）",
+      "provider": "国土地理院（地理院タイル）",
+      "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>地理院タイル</a>（国土地理院）淡色地図",
       "links": [{ "label": "地理院タイル一覧（利用規約へのリンクあり）", "url": "https://maps.gsi.go.jp/development/ichiran.html" }],
       "toCheck": []
     },
@@ -70,18 +83,20 @@
       "id": "rapid",
       "name": "迅速測図（1880年代・関東平野）",
       "type": "map",
-      "url": "https://habs.rad.naro.go.jp/rapid16/{z}/{x}/{y}.png",
-      "tms": true,
-      "minZoom": 10, "maxNativeZoom": 16,
+      "url": "https://boiledorange73.sakura.ne.jp/ws/tile/Kanto_Rapid-900913/{z}/{x}/{y}.png",
+      "minZoom": 14, "maxNativeZoom": 17,
+      "lightLoad": true,
+      "watchTileErrors": true,
       "period": "1880年代（配信元の表記）",
       "periodNote": "タイルセット全体の年代幅の表記（図ごとの測量年は原図の図歴で確認が必要）。集落や地形が描かれた時点の景観を示し、集落・地形・村境の成立年とは別",
-      "provider": "農研機構農業環境研究部門「歴史的農業環境閲覧システム」。原図は2万分の1迅速測図（国土地理院長の承認を得て複製。承認番号 平19総測、第10号）",
-      "attribution": "<a href='https://habs.rad.naro.go.jp/' target='_blank' rel='noopener'>歴史的農業環境閲覧システム</a>（農研機構農業環境研究部門）CC BY 2.1 JP・迅速測図は国土地理院長の承認（平19総測第10号）による複製",
-      "warning": "配信元（habs.rad.naro.go.jp）は、2026年12月11日17時頃に公開を停止する予定です（公式の案内）。停止後は、この背景が表示されなくなります。拡大率10–16は、越谷でタイルの取得を確認しています。",
+      "provider": "農研機構農業環境研究部門「歴史的農業環境閲覧システム」の迅速測図。タイルの配信は、公式案内先のミラーサイト（boiledorange73.sakura.ne.jp、タイル名 Kanto_Rapid-900913）。原図は2万分の1迅速測図",
+      "attribution": "<a href='https://boiledorange73.sakura.ne.jp/tou.html' target='_blank' rel='noopener'>農研機構 農研機構農業環境研究部門 歴史的農業環境閲覧システム</a>",
+      "warning": "このタイルは共用サーバーから配信されており、配信元は予告なく停止する可能性があると明記しています。負荷を抑えるため、拡大率14以上でだけ表示します。",
       "links": [
-        { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/" },
+        { "label": "配信仕様（タイル）", "url": "https://boiledorange73.sakura.ne.jp/tile.html" },
+        { "label": "配信元の利用条件（出典の明示）", "url": "https://boiledorange73.sakura.ne.jp/tou.html" },
         { "label": "ミラーサイト（公式の案内先）", "url": "https://wata909.github.io/habs_mirror/" },
-        { "label": "ライセンス CC BY 2.1 JP", "url": "https://creativecommons.org/licenses/by/2.1/jp/" }
+        { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/" }
       ],
       "legendLinks": [
         { "label": "地図・空中写真閲覧サービスのFAQ（旧版地図の凡例について）", "url": "https://service.gsi.go.jp/map-photos/app/faq#legend" },
@@ -91,7 +106,7 @@
       "toCheck": [
         "原図の図名・測量年・修正の有無（原図の図歴で確認。この画面のタイルからは不明）",
         "村境・水路・河岸・堤を表す記号の凡例",
-        "タイルURLの出所（公式の利用案内になく、ミラーサイトの地図スクリプトにあったものを使用。公開停止後は使えない可能性あり）"
+        "このミラーの配信元が、旧サーバーのタイルと同じ画像かどうか（未照合）。拡大率14未満は、このアプリでは取得しない"
       ]
     },
     {
@@ -180,8 +195,8 @@
       "name": "治水地形分類図 更新版（標準地図に重ねて表示）",
       "type": "landform",
       "url": "https://cyberjapandata.gsi.go.jp/xyz/lcmfc2/{z}/{x}/{y}.png",
-      "underlay": "std",
-      "opacity": 0.75,
+      "suggestBase": "std",
+      "defaultOpacity": 75,
       "minZoom": 11, "maxNativeZoom": 16,
       "period": "更新版（整備時期は地域ごとに異なり、原典の解説書で確認）",
       "periodNote": "作成時点で読み取った地形（地形ができた時期とは別）",
@@ -203,8 +218,8 @@
       "name": "数値地図25000（土地条件）",
       "type": "landform",
       "url": "https://cyberjapandata.gsi.go.jp/xyz/lcm25k_2012/{z}/{x}/{y}.png",
-      "underlay": "std",
-      "opacity": 0.75,
+      "suggestBase": "std",
+      "defaultOpacity": 75,
       "minZoom": 10, "maxNativeZoom": 16,
       "period": "整備時期は地域ごとに異なり、原典で確認",
       "periodNote": "作成時点で読み取った地形（地形ができた時期とは別）",
@@ -227,8 +242,8 @@
       "name": "土地条件図（初期整備版）",
       "type": "landform",
       "url": "https://cyberjapandata.gsi.go.jp/xyz/lcm25k/{z}/{x}/{y}.png",
-      "underlay": "std",
-      "opacity": 0.75,
+      "suggestBase": "std",
+      "defaultOpacity": 75,
       "minZoom": 14, "maxNativeZoom": 16,
       "period": "初期整備版（整備時期は地域ごとに異なり、原典で確認）",
       "periodNote": "作成時点で読み取った地形（地形ができた時期とは別）",
@@ -313,7 +328,7 @@
     }
   },
   "externalLinks": [
-    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "迅速測図は、背景の「迅速測図（1880年代・関東平野）」としても選べます。配信元は2026年12月11日17時頃に公開停止の予定です（公式ページの案内）。表示されないときは、ここから直接閲覧してください。" },
+    { "label": "迅速測図（歴史的農業環境閲覧システム ミラー）", "url": "https://wata909.github.io/habs_mirror/", "note": "迅速測図は、資料の「迅速測図（1880年代・関東平野）」としても選べます。旧配信元（habs.rad.naro.go.jp）は、2026年12月11日17時頃に公開を停止する予定と案内されていたため、このアプリでは、ミラーサイトが利用している代替タイルから読み込んでいます。表示されないときは、ここから直接閲覧してください。" },
     { "label": "歴史的農業環境閲覧システム（農研機構）", "url": "https://habs.rad.naro.go.jp/", "note": "CC BY 2.1 JP。出典：農研機構農業環境研究部門" }
   ]
 }

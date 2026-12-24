@@ -54,6 +54,7 @@ function iiifText(v) {
   return String(v);
 }
 const iiifFirst = (v) => (Array.isArray(v) ? v[0] : v);
+const iiifPlain = (v) => iiifText(v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 // ===== Manifest の読み取り（IIIF Presentation API の 2 と 3 に対応） =====
 function iiifParseManifest(m) {
@@ -84,7 +85,8 @@ function iiifParseManifest(m) {
     attribution: iiifText(m.attribution) || (m.requiredStatement ? `${iiifText(m.requiredStatement.label)}：${iiifText(m.requiredStatement.value)}` : ''),
     license: iiifText(m.license) || iiifText(m.rights),
     related: [],
-    pairs: (m.metadata || []).map((p) => [iiifText(p.label), iiifText(p.value)]).filter((p) => p[0] || p[1]),
+    // 値に HTML のタグ（リンクや画像）が入っていることがあるので、タグを除いた文字だけを使う
+    pairs: (m.metadata || []).map((p) => [iiifPlain(p.label), iiifPlain(p.value)]).filter((p) => p[0] || p[1]),
     version: isV3 ? 'Presentation API 3' : 'Presentation API 2',
   };
   // 資料のページ（v2 は related、v3 は homepage）
@@ -148,6 +150,7 @@ function iiifPlace(side, zoomTarget) {
   img.style.pointerEvents = iiif.adjust ? 'auto' : 'none';
   img.style.cursor = iiif.adjust ? 'move' : '';
   img.style.touchAction = iiif.adjust ? 'none' : '';
+  img.classList.toggle('iiif-adjusting', iiif.adjust); // 絵図を動かすモードの間は、枠を付けて見分けやすくする
 }
 const iiifRefresh = () => ['left', 'right'].forEach((s) => iiifPlace(s));
 
@@ -214,6 +217,14 @@ function iiifSyncControls() {
   iiifEl('iiif-drag').checked = iiif.adjust;
   iiifEl('iiif-position').textContent = iiif.center
     ? `絵図の中心：北緯 ${iiif.center.lat.toFixed(5)}、東経 ${iiif.center.lng.toFixed(5)}` : '';
+  // 地図を動かすのか、絵図を動かすのかを、いつも画面に出す
+  const mode = iiifEl('iiif-mode');
+  mode.textContent = iiif.adjust ? 'ドラッグの対象：絵図（地図は動きません）' : 'ドラッグの対象：地図';
+  mode.classList.toggle('on', iiif.adjust);
+  const title = iiif.loaded ? ((iiif.preset && iiif.preset.title) || (iiif.meta && iiif.meta.label) || '絵図') : '';
+  iiifEl('iiif-summary-state').textContent = iiif.loaded
+    ? `（${title}：${iiif.visible ? '表示中' : '非表示'}。${iiif.adjust ? 'ドラッグで絵図を動かすモード' : ''}）`
+    : '（未読み込み。開いて Manifest を読み込みます）';
 }
 
 function iiifEnableControls(on) {
@@ -243,13 +254,13 @@ function iiifMove(dxFrac, dyFrac) {
 }
 
 function iiifBindControls() {
-  iiifEl('iiif-visible').addEventListener('change', (e) => { iiif.visible = e.target.checked; iiifRefresh(); updatePreview(); });
+  iiifEl('iiif-visible').addEventListener('change', (e) => { iiif.visible = e.target.checked; iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-transparency').addEventListener('input', (e) => { iiif.transparency = Number(e.target.value); iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-scale').addEventListener('input', (e) => { iiif.widthM = iiifSliderToWidth(e.target.value); iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-rotate').addEventListener('input', (e) => { iiif.rotation = Number(e.target.value); iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-rotate-minus').addEventListener('click', () => { iiif.rotation = Math.max(-180, iiif.rotation - 0.5); iiifRefresh(); iiifSyncControls(); updatePreview(); });
   iiifEl('iiif-rotate-plus').addEventListener('click', () => { iiif.rotation = Math.min(180, iiif.rotation + 0.5); iiifRefresh(); iiifSyncControls(); updatePreview(); });
-  iiifEl('iiif-drag').addEventListener('change', (e) => { iiif.adjust = e.target.checked; iiifRefresh(); });
+  iiifEl('iiif-drag').addEventListener('change', (e) => { iiif.adjust = e.target.checked; iiifRefresh(); iiifSyncControls(); });
   iiifEl('iiif-up').addEventListener('click', () => { iiifMove(0, 1); updatePreview(); });
   iiifEl('iiif-down').addEventListener('click', () => { iiifMove(0, -1); updatePreview(); });
   iiifEl('iiif-left').addEventListener('click', () => { iiifMove(-1, 0); updatePreview(); });
@@ -398,6 +409,7 @@ async function initIiifOverlay() {
   iiifCreateLayers();
   iiifBindControls();
   iiifEnableControls(false);
+  iiifSyncControls();
   iiifEl('iiif-load').addEventListener('click', iiifLoad);
   iiifEl('iiif-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') iiifLoad(); });
   iiifEl('iiif-canvas').addEventListener('change', (e) => {

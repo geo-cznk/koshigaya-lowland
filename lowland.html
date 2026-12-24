@@ -11,24 +11,73 @@
 <body>
   <header>
     <h1>沖積低地の集落と村境を読む</h1>
-    <p class="lead">左右に別々の資料を表示して、同じ地点を見比べます。地図をクリックすると、左右の同じ位置に目印が付き、選んだ地点の資料情報が下に表示されます。</p>
+    <p class="lead">左右に別々の資料を選び、必要に応じてベースマップを重ねて、同じ地点を見比べます。地図をクリックすると、左右の同じ位置に目印が付き、選んだ地点の資料情報が下に表示されます。</p>
   </header>
 
   <!-- 左右の地図 -->
   <main class="maps">
     <section class="pane">
       <h2>左の資料</h2>
-      <label>背景：<select id="select-left"></select></label>
+      <div class="layer-controls">
+        <label>資料：<select id="select-left"></select></label>
+        <label>不透明度 <input type="range" id="opacity-left" min="0" max="100" step="5" value="100"> <span id="opacity-label-left" class="opacity-label">100%</span></label>
+        <label>ベースマップ：<select id="base-left"></select></label>
+      </div>
       <div id="map-left" class="map"></div>
       <p id="zoom-left" class="zoom-status"></p>
     </section>
     <section class="pane">
       <h2>右の資料</h2>
-      <label>背景：<select id="select-right"></select></label>
+      <div class="layer-controls">
+        <label>資料：<select id="select-right"></select></label>
+        <label>不透明度 <input type="range" id="opacity-right" min="0" max="100" step="5" value="100"> <span id="opacity-label-right" class="opacity-label">100%</span></label>
+        <label>ベースマップ：<select id="base-right"></select></label>
+      </div>
       <div id="map-right" class="map"></div>
       <p id="zoom-right" class="zoom-status"></p>
     </section>
   </main>
+
+  <!-- IIIF絵図の重ね合わせ（試験機能）：地図の直下に置き、地図を見ながら操作できるようにする -->
+  <details class="iiif-panel" id="iiif-box">
+    <summary><span class="tag exp">試験機能</span><b>IIIF絵図の重ね合わせ</b>
+      <span id="iiif-summary-state" class="small">（未読み込み。開いて Manifest を読み込みます）</span></summary>
+    <div class="iiif-body">
+      <p class="warn iiif-caveat"><b>簡易的な位置合わせの試作です。精密なジオリファレンスや幾何補正（ゆがみの補正）は行いません。</b>手で合わせた位置は目安です。</p>
+      <div class="iiif-row">
+        <span id="iiif-presets" class="iiif-presets"></span>
+        <label>Manifest の URL：<input type="url" id="iiif-url" placeholder="https://…/manifest.json" class="url-input"></label>
+        <button id="iiif-load" type="button">読み込む</button>
+        <label id="iiif-canvas-row" hidden>画像：<select id="iiif-canvas"></select></label>
+      </div>
+      <p id="iiif-status" class="small" aria-live="polite"></p>
+      <fieldset id="iiif-controls" class="iiif-controls">
+        <legend>絵図の位置合わせ（左右の地図に同じ位置で重なります）</legend>
+        <div class="iiif-row">
+          <label><input type="checkbox" id="iiif-visible" checked> 表示</label>
+          <label>透過率 <input type="range" id="iiif-transparency" min="0" max="90" step="5" value="40"> <span id="iiif-transparency-label" class="num">40%</span></label>
+          <label>拡大縮小 <input type="range" id="iiif-scale" min="0" max="100" step="0.5" value="40"> <span id="iiif-scale-label" class="num"></span></label>
+          <label>回転 <input type="range" id="iiif-rotate" min="-180" max="180" step="0.5" value="0"> <span id="iiif-rotate-label" class="num">0.0°</span></label>
+          <button type="button" id="iiif-rotate-minus" aria-label="絵図を左に0.5度回す">−0.5°</button><button type="button" id="iiif-rotate-plus" aria-label="絵図を右に0.5度回す">＋0.5°</button>
+        </div>
+        <div class="iiif-row">
+          <span class="move-pad"><b>絵図を動かす：</b>
+            <button type="button" id="iiif-up" aria-label="絵図を北へ動かす" title="絵図を北へ（地図は動きません）">↑</button><button type="button" id="iiif-left" aria-label="絵図を西へ動かす" title="絵図を西へ（地図は動きません）">←</button><button type="button" id="iiif-right" aria-label="絵図を東へ動かす" title="絵図を東へ（地図は動きません）">→</button><button type="button" id="iiif-down" aria-label="絵図を南へ動かす" title="絵図を南へ（地図は動きません）">↓</button>
+          </span>
+          <label class="drag-toggle"><input type="checkbox" id="iiif-drag"> 絵図をドラッグで動かす</label>
+          <span id="iiif-mode" class="iiif-mode" aria-live="polite"></span>
+          <button type="button" id="iiif-reset" title="位置・大きさ・向きを初期状態に戻し、いま地図の中央に見えている場所に置き直します">位置調整のリセット</button>
+          <span id="iiif-position" class="small"></span>
+        </div>
+      </fieldset>
+      <details class="fold">
+        <summary>絵図の資料情報・出典・利用条件</summary>
+        <div id="iiif-meta" class="iiif-meta">絵図を読み込むと表示します。</div>
+        <p class="small">画像ファイルはこのアプリに入れていません。配信元から、閲覧者のブラウザが直接読み込みます。配信元がブラウザからの読み込みを許可していないと、読み込めないことがあります。</p>
+      </details>
+    </div>
+  </details>
+
 
   <!-- 発表用の入口：地点・コピー・ページ内の移動 -->
   <div class="action-bar">
@@ -46,13 +95,18 @@
 
   <!-- 旧村境（背景とは独立したレイヤー）の操作 -->
   <section class="village-bar">
-    <label><input type="checkbox" id="village-visible" checked> 幕末の推定村境を表示</label>
+    <label><input type="checkbox" id="village-visible" autocomplete="off"> 幕末の推定村境を表示</label>
     <label>透過率 <input type="range" id="village-transparency" min="0" max="90" step="5" value="20"> <span id="village-transparency-label">20%</span></label>
     <button id="village-hold" type="button" title="押している間だけ線が消えます（選んだ区間は保たれます）">押している間だけ線を隠す</button>
     <button id="village-clear" type="button">区間の選択を解除</button>
     <p id="village-notice" class="village-notice"></p>
+    <div class="village-credit" id="village-credit">
+      <p><b>出典：</b>『幕末期近世村領域データセット』（CODH作成）「幕末期近世村領域データ」（本田謙一氏）を加工。越谷周辺の村境の抽出・加工：細井星也。CC BY-SA 4.0。
+        <a href="https://geoshape.ex.nii.ac.jp/av/" target="_blank" rel="noopener">公式ページ</a></p>
+      <p><b>注意：</b>2015年の農業集落境界データに基づく推定村境です。幕末当時の境界の形と、必ずしも一致しません。</p>
+    </div>
     <details class="fold" open>
-      <summary>見比べる区間の候補（押すと、左右の地図がその区間に移動します）</summary>
+      <summary>見比べる区間の候補（押すと、村境を表示して、左右の地図がその区間に移動します）</summary>
       <div id="village-picks" class="picks"></div>
     </details>
   </section>
@@ -115,38 +169,6 @@
   </details>
 
   </section>
-
-  <!-- IIIF絵図の重ね合わせ（試験機能） -->
-  <details class="wide-box iiif-box" id="iiif-box">
-    <summary><h2><span class="tag exp">試験機能</span>IIIF絵図の重ね合わせ</h2></summary>
-    <p class="warn"><b>簡易的な位置合わせの試作です。精密なジオリファレンス（地図座標との対応づけ）や、幾何補正（ゆがみの補正）は行いません。</b>手で合わせた位置は、目安にすぎません。絵図は、左右の地図の同じ位置に重なります。</p>
-    <p class="small">IIIF Manifest の URL を入れて読み込むと、絵図が地図の上に重なります。画像ファイルはこのアプリに入れておらず、配信元から直接読み込みます。配信元がブラウザからの読み込みを許可していないと、読み込めないことがあります。</p>
-    <div id="iiif-presets" class="iiif-presets"></div>
-    <label class="block">IIIF Manifest の URL：
-      <input type="url" id="iiif-url" placeholder="https://…/manifest.json" class="wide-input"></label>
-    <button id="iiif-load" type="button">読み込む</button>
-    <p id="iiif-status" class="small" aria-live="polite"></p>
-    <label id="iiif-canvas-row" hidden>画像の選択：<select id="iiif-canvas"></select></label>
-    <div id="iiif-meta" class="iiif-meta"></div>
-    <fieldset id="iiif-controls" class="iiif-controls">
-      <legend>位置合わせの操作</legend>
-      <label><input type="checkbox" id="iiif-visible" checked> 絵図を表示する</label>
-      <label>透過率 <input type="range" id="iiif-transparency" min="0" max="90" step="5" value="40"> <span id="iiif-transparency-label">40%</span></label>
-      <label>拡大縮小 <input type="range" id="iiif-scale" min="0" max="100" step="0.5" value="40"> <span id="iiif-scale-label"></span></label>
-      <label>回転（右回りが＋） <input type="range" id="iiif-rotate" min="-180" max="180" step="0.5" value="0"> <span id="iiif-rotate-label">0.0°</span>
-        <button type="button" id="iiif-rotate-minus" aria-label="左に0.5度回す">−0.5°</button><button type="button" id="iiif-rotate-plus" aria-label="右に0.5度回す">＋0.5°</button></label>
-      <div class="move-pad">移動（北が上）：
-        <button type="button" id="iiif-up" aria-label="北へ動かす">↑</button>
-        <button type="button" id="iiif-left" aria-label="西へ動かす">←</button>
-        <button type="button" id="iiif-right" aria-label="東へ動かす">→</button>
-        <button type="button" id="iiif-down" aria-label="南へ動かす">↓</button>
-        <label><input type="checkbox" id="iiif-drag"> 地図の上でドラッグして動かす（オンの間は、絵図の上で地図を動かせません）</label>
-      </div>
-      <button type="button" id="iiif-reset">位置調整のリセット</button>
-      <span class="small">（位置・大きさ・向きを初期状態に戻し、いま地図の中央に見えている場所に置き直します）</span>
-      <p id="iiif-position" class="small"></p>
-    </fieldset>
-  </details>
 
   <!-- 出典のコピー：地点のメモと区間のメモを、まとめてコピーする -->
   <section class="wide-box" id="copy-box">

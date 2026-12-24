@@ -120,18 +120,42 @@ table.compare .diff { background: #fff4c2; }
 .info-box .key-list { margin: 4px 0; padding-left: 1.2em; font-size: 0.85rem; }
 .badge-unchecked { display: inline-block; font-size: 0.75rem; color: #a00; border: 1px solid #a00; border-radius: 8px; padding: 0 6px; }
 
-/* IIIF絵図の重ね合わせ */
-.iiif-box { border-left: 6px solid #7a4fb5; background: #faf7fd; }
-.iiif-presets button { margin: 0 8px 6px 0; }
-.wide-input { width: 100%; box-sizing: border-box; max-width: 60em; }
+/* IIIF絵図の資料情報 */
 .iiif-meta dl { font-size: 0.85rem; display: grid; grid-template-columns: 12em 1fr; gap: 2px 8px; margin: 0; }
 .iiif-meta dt { font-weight: bold; }
 .iiif-meta dd { margin: 0; word-break: break-all; }
-.iiif-controls { margin-top: 8px; }
-.iiif-controls label { display: block; margin: 4px 0; }
-.iiif-controls .move-pad button { min-width: 2.4em; }
-.iiif-controls:disabled { opacity: 0.5; }
+.iiif-presets button { margin: 0; }
 
 @media (max-width: 800px) {
   .raster-origin { grid-template-columns: 1fr; }
 }
+
+/* ===== 地図の上の操作欄（資料・不透明度・ベースマップ） ===== */
+.layer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 0.85rem; margin-bottom: 2px; }
+.layer-controls select { max-width: 17em; }
+.layer-controls input[type=range] { width: 7em; vertical-align: middle; }
+.opacity-label { display: inline-block; min-width: 3em; }
+.pane h2 { display: inline-block; margin-right: 8px; }
+
+/* ===== 推定村境の出典（非表示のときも見える） ===== */
+.village-credit { margin: 4px 0; padding: 4px 8px; background: #fff; border: 1px solid #e8b3cf; border-radius: 4px; font-size: 0.9rem; line-height: 1.5; color: #333; }
+.village-credit p { margin: 2px 0; }
+
+/* ===== IIIF絵図の位置合わせパネル（地図の直下。折りたためる） ===== */
+.iiif-panel { margin: 4px 12px; padding: 4px 10px; border: 1px solid #c9b6e4; border-left: 6px solid #7a4fb5; border-radius: 4px; background: #faf7fd; font-size: 0.85rem; }
+.iiif-panel > summary { cursor: pointer; }
+.iiif-body { padding-top: 4px; }
+.iiif-caveat { margin: 2px 0 4px; }
+.iiif-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 3px 0; }
+.iiif-row label { white-space: nowrap; }
+.iiif-row input[type=range] { width: 8em; vertical-align: middle; }
+.iiif-row button { padding: 2px 8px; font-size: 0.85rem; }
+.iiif-row .num { display: inline-block; min-width: 5.5em; }
+.url-input { width: 26em; max-width: 100%; }
+.iiif-panel .iiif-controls { margin: 4px 0; padding: 2px 8px 4px; border: 1px solid #c9b6e4; }
+.iiif-panel .iiif-controls legend { font-size: 0.8rem; padding: 0 4px; }
+.iiif-panel .move-pad button { min-width: 2em; }
+.iiif-mode { padding: 1px 8px; border-radius: 10px; background: #e3e8e5; font-weight: bold; }
+.iiif-mode.on { background: #7a4fb5; color: #fff; }
+.iiif-image.iiif-adjusting { outline: 3px dashed #7a4fb5; }
+.iiif-panel #iiif-status { margin: 2px 0; }
